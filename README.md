@@ -1,6 +1,6 @@
 # Semiparametric Regression with Synthetic Data
 
-This repository contains the simulations and experiments for our study of when synthetic data preserve the regression coefficient in a partially linear model.
+This repository contains the simulations and experiments for the paper https://arxiv.org/abs/2612.23804. 
 
 ## Study folders
 
