@@ -150,10 +150,13 @@ Each script saves its intermediate results and training logs in the accompanying
 
 ### Generative models
 
-| Model | Parameter selection | Final run |
+| Model or search | What the file does | What you can change |
 | --- | --- | --- |
-| Joint | [`joint_search`](code/generative_models/parameter_selection/joint/select_joint.py) — Edit `CANDIDATES` in `select_joint.py`. | [`joint.py`](code/generative_models/final_run/joint/joint.py) — Set `HIDDEN_WIDTH` and `PUBLICATION_ADAM_UPDATES` near the top of the file. |
-| Conditional (Remedy 1) | [`boosting`](code/generative_models/parameter_selection/conditional/means/select_means.py) (means) and [`diffusion`](code/generative_models/parameter_selection/conditional/diffusion/select_diffusion.py) (covariates and residuals) | [`conditional.py`](code/generative_models/final_run/conditional/conditional.py) reads `means` and `conditional` under `fit_settings.groups` in [`settings.json`](code/settings.json) for each training size. |
+| Joint | [`joint.py`](code/generative_models/final_run/joint/joint.py) fits the joint diffusion model that generates data for the baseline and Remedies 2 and 3. | Network width (`HIDDEN_WIDTH`) and training length (`PUBLICATION_ADAM_UPDATES`). |
+| Conditional (Remedy 1) | [`conditional.py`](code/generative_models/final_run/conditional/conditional.py) generates income and house value conditional on location and house age. | For each training size, edit `means` and `conditional` under `fit_settings.groups` in [`settings.json`](code/settings.json). |
+| `joint_search` | [`select_joint.py`](code/generative_models/parameter_selection/joint/select_joint.py) compares joint diffusion models. | The widths and training lengths to try in `CANDIDATES`. |
+| `boosting` | [`select_means.py`](code/generative_models/parameter_selection/conditional/means/select_means.py) tunes the boosted trees that estimate conditional means. | Learning rates and tree sizes under `boosting_grid` in [`settings.json`](code/settings.json). |
+| `diffusion` | [`select_diffusion.py`](code/generative_models/parameter_selection/conditional/diffusion/select_diffusion.py) tunes the diffusion models for covariates and residuals. | Dropout rates, weight decay and training checkpoints in `size_grid()`. |
 
 [`diagnostics.py`](code/generative_models/final_run/diagnostics/diagnostics.py) evaluates both generators using training and test losses, Wasserstein distances and copying checks. It includes the copying test from [Meehan et al.](https://github.com/casey-meehan/data-copying) and its license.
 
@@ -161,13 +164,16 @@ Each script saves its intermediate results and training logs in the accompanying
 
 The baseline, calibration and both constrained regressions use the same joint synthetic sample. Remedy 1 uses the conditional sample. Each `--method` name is also a column in [`coefficients.csv`](outputs/coefficients.csv).
 
-| Method | Parameter selection | Final run |
+| Method or search | What the file does | What you can change |
 | --- | --- | --- |
-| `ordinary` (no remedy) | [`baseline_search`](code/regressions/parameter_selection/baseline/select_baseline.py) | Edit `NuisanceSettings` in [`baseline.py`](code/regressions/final_run/baseline/baseline.py). |
-| `conditional` (Remedy 1) | Uses the baseline regression settings. | [`baseline.py`](code/regressions/final_run/baseline/baseline.py) applies the same estimator to the conditional sample. |
-| `calibrated` (Remedy 2) | Uses the baseline regression settings. | [`calibration.py`](code/regressions/final_run/calibration/calibration.py) — Edit `calibrated_coefficient()` to change the calibration step. |
-| `constrained_spline` (Remedy 3) | [`spline_search`](code/regressions/parameter_selection/splines/select_splines.py) | [`splines.py`](code/regressions/final_run/splines/splines.py) reads `spline` under `fit_settings.groups` in [`settings.json`](code/settings.json) for each training size. |
-| `constrained_nn` (Remedy 3) | [`groupsort_search`](code/regressions/parameter_selection/groupsort/select_groupsort.py) | Edit `fit_settings.groupsort` in [`settings.json`](code/settings.json) and `STOP_RULE` in [`groupsort.py`](code/regressions/final_run/groupsort/groupsort.py). |
+| `ordinary` (no remedy) | [`baseline.py`](code/regressions/final_run/baseline/baseline.py) estimates the income coefficient on the real and joint synthetic samples using cross-fitting. | The boosting settings in `NuisanceSettings` and the number of folds in `ordinary_coefficient()`. |
+| `conditional` (Remedy 1) | [`baseline.py`](code/regressions/final_run/baseline/baseline.py) applies the same estimator to the conditional sample. | Use the [conditional generator settings](#generative-models) to change the sample. `NuisanceSettings` is shared with `ordinary`. |
+| `calibrated` (Remedy 2) | [`calibration.py`](code/regressions/final_run/calibration/calibration.py) calibrates the joint sample before estimating the coefficient. | The adjustment to synthetic house values in `calibrated_coefficient()`. |
+| `constrained_spline` (Remedy 3) | [`splines.py`](code/regressions/final_run/splines/splines.py) fits constrained splines for income and house value. | The number of intervals and slope bounds in each training size’s `spline` entry under `fit_settings.groups` in [`settings.json`](code/settings.json). |
+| `constrained_nn` (Remedy 3) | [`groupsort.py`](code/regressions/final_run/groupsort/groupsort.py) fits constrained GroupSort neural networks for income and house value. | Network width and depth under `fit_settings.groupsort` in [`settings.json`](code/settings.json). Edit `STOP_RULE` in the script for early stopping. |
+| `baseline_search` | [`select_baseline.py`](code/regressions/parameter_selection/baseline/select_baseline.py) compares boosted trees and neural networks for the baseline regression. | The candidate tree models in `GB` and neural networks in `NN`. |
+| `spline_search` | [`select_splines.py`](code/regressions/parameter_selection/splines/select_splines.py) compares spline fits on held-out observations. | The interval counts and slope multipliers tested in `splines()`. |
+| `groupsort_search` | [`select_groupsort.py`](code/regressions/parameter_selection/groupsort/select_groupsort.py) tunes the GroupSort networks. | Candidate architectures and training settings under `groupsort_architecture_grid` and `groupsort_candidates_grid` in [`settings.json`](code/settings.json). |
 
 [`summary.py`](code/regressions/final_run/summary/summary.py) collects the replication estimates and diagnostics, draws the figure and checks the appendix table.
 
