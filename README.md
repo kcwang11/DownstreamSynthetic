@@ -97,7 +97,7 @@ The repository excludes raw data and archived run logs. Setting `DOWNSTREAM_VERI
 
 ### Obtain the data
 
-The [California Housing loader](Experiments/Housing/data/download/download.py) uses scikit-learn to download the California Housing dataset into `data/download/logs/` the first time you run the preprocessing step.
+The [California Housing preparation script](Experiments/Housing/data/prepare.py) downloads the dataset through scikit-learn, scales the covariates and prepares the sample splits. The download and prepared samples stay local in `data/splits/local/`.
 
 The [NHANES download script](Experiments/NHANES/data/download/download.py) fetches 42 public-use XPT files from the CDC for the six 2007–2018 cycles. It reuses files in `data/download/logs/`. Run `python run.py download` in `Experiments/NHANES/` to download them separately, or let the data step below fetch them.
 

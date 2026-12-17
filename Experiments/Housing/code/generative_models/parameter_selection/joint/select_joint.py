@@ -15,7 +15,7 @@ if __name__ == "__main__":
 
 import numpy as np
 
-from data.preprocess.preprocess import TabularSample, load_california_housing_split
+from data.prepare import TabularSample, load_california_housing_split
 from run import VERIFY, archived, write
 
 

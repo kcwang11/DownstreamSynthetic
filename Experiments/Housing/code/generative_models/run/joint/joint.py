@@ -19,7 +19,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from data.preprocess.preprocess import TabularSample
+from data.prepare import TabularSample
 from run import case_key, data_file, housing_seed, logs, settings, write
 
 HIDDEN_LAYERS = 3

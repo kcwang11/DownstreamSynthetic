@@ -1,24 +1,25 @@
-"""Normalize Housing covariates and rebuild the study samples from the recorded row indices."""
+"""Download California Housing, scale covariates and rebuild the paper's sample splits."""
 
 from __future__ import annotations
 
+import gzip
+import hashlib
+import json
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from run import component
 
-    component("preprocess")
+    component("data")
     raise SystemExit
-
-from dataclasses import dataclass
 
 import numpy as np
 
-from data.download.download import download
-from run import SPLITS, VERIFY, archive, housing_seed, logs, read
+from run import LOCAL_DATA, SPLITS, VERIFY, housing_seed, read
 
 SPLIT_SEED = 20261027
 X_COLUMN = "MedInc"
@@ -84,6 +85,17 @@ class CaliforniaHousingSplit:
     reference_indices: np.ndarray
 
 
+def download():
+    """Fetch the dataset once and reuse scikit-learn's local cache."""
+    from sklearn.datasets import fetch_california_housing
+
+    LOCAL_DATA.mkdir(parents=True, exist_ok=True)
+    frame = fetch_california_housing(data_home=str(LOCAL_DATA), as_frame=True).frame
+    if len(frame) != 20640:
+        raise ValueError("Expected 20,640 census block groups.")
+    return frame
+
+
 def load_california_housing_split() -> CaliforniaHousingSplit:
     frame = download()
     raw_z = frame.loc[:, Z_COLUMNS].to_numpy(dtype=float)
@@ -117,28 +129,22 @@ def load_california_housing_split() -> CaliforniaHousingSplit:
     )
 
 
-import gzip
-import hashlib
-import json
-
-
 def digest(x):
     return hashlib.sha256(np.ascontiguousarray(x).tobytes()).hexdigest()
 
 
-def raw_data():
-    BUILD = logs("preprocess")
-    BUILD.mkdir(parents=True, exist_ok=True)
+def prepare():
+    """Save development and reporting samples using the published row indices."""
     housing = load_california_housing_split().full.matrix_xy_z()
     inputs = {0: housing}
     splits = json.loads(gzip.decompress((SPLITS / "splits.json.gz").read_bytes()))
-    hashes = read(archive("preprocess") / "array_hashes.json") if VERIFY else {}
+    hashes = read(SPLITS / "local/archive/array_hashes.json") if VERIFY else {}
 
     def save(name, **arrays):
         for column, array in arrays.items():
             if VERIFY and digest(array) != hashes[name][column]:
                 raise ValueError(f"Different values or row order in {name}/{column}")
-        np.savez_compressed(BUILD / (name + ".npz"), **arrays)
+        np.savez_compressed(LOCAL_DATA / (name + ".npz"), **arrays)
 
     for row in splits["development_groups"]:
         g, n, s = row["g"], row["n"], row["split"]

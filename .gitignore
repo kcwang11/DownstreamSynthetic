@@ -11,6 +11,9 @@ __pycache__/
 *.xpt
 *.pkz
 
+# Download cache and prepared Housing samples
+/Experiments/Housing/data/splits/local/
+
 # Generated logs
 [Ll]ogs/
 *.log

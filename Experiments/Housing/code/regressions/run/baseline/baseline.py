@@ -24,7 +24,7 @@ from sklearn.ensemble import (
 )
 from sklearn.model_selection import KFold
 
-from data.preprocess.preprocess import TabularSample
+from data.prepare import TabularSample
 
 LearnerName = Literal["hist_gradient_boosting", "extra_trees", "random_forest"]
 

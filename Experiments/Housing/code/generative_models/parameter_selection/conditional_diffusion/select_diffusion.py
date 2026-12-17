@@ -22,14 +22,13 @@ from generative_models.parameter_selection.conditional_means.select_means import
 from generative_models.run import diagnostics
 from generative_models.run.conditional.conditional import fit_diffusion, fit_means
 
-from run import ROOT, VERIFY, archive, logs, read, seed, settings, write
+from run import LOCAL_DATA, ROOT, VERIFY, archive, logs, read, seed, settings, write
 
 WORK = logs("diffusion")
-BUILD = logs("preprocess")
 
 
 def sample(group, n, split):
-    with np.load(BUILD / f"dev_g{group}_n{n}_s{split}.npz") as a:
+    with np.load(LOCAL_DATA / f"dev_g{group}_n{n}_s{split}.npz") as a:
         return a["train"], a["valid"], a["reference"]
 
 

@@ -24,7 +24,7 @@ from regressions.run.baseline.baseline import (
 )
 from regressions.run.splines.splines import fit
 
-from data.preprocess.preprocess import TabularSample
+from data.prepare import TabularSample
 from run import VERIFY, archive, development, logs, ncseed, read, write
 
 

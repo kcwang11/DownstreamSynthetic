@@ -23,7 +23,7 @@ from scipy.stats import mannwhitneyu, norm
 from sklearn.cluster import KMeans
 from sklearn.neighbors import NearestNeighbors as NN
 
-from data.preprocess.preprocess import load_california_housing_split
+from data.prepare import load_california_housing_split
 from run import SPLITS, case_key, data_file, logs, read, write
 
 # Data copying tests adapted from casey-meehan/data-copying, commit a0ba2db5b42d7f3b1093b44a9d42065f041a98d6.

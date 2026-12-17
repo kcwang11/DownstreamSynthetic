@@ -3,7 +3,7 @@
 ```text
 Housing/
 ├── code/       Generative models, regressions and their settings.
-├── data/       Download and preprocessing scripts and saved sample splits.
+├── data/       One preparation script and the saved sample splits.
 ├── outputs/    The paper figure and three CSV files with the results.
 ├── README.md   This guide.
 └── run.py      Runs the experiment or any individual step.
@@ -95,12 +95,7 @@ Individual cases save their results in the corresponding `logs/` folders. If you
 
 ```text
 data/
-├── download/
-│   ├── download.py
-│   └── logs/
-├── preprocess/
-│   ├── preprocess.py
-│   └── logs/
+├── prepare.py
 └── splits/
     ├── diagnostic_indices.zip
     ├── housing_regression_pilot_rows.npy
@@ -109,10 +104,9 @@ data/
     └── z_transform.json
 ```
 
-- [`download.py`](data/download/download.py) fetches the 20,640 California Housing records through scikit-learn and caches them in `download/logs/`. The repository excludes the raw data.
-- [`preprocess.py`](data/preprocess/preprocess.py) scales the three adjustment variables and rebuilds the development and reporting samples in `preprocess/logs/`. It reuses the cached data when available.
+[`prepare.py`](data/prepare.py) downloads the 20,640 California Housing records through scikit-learn, scales latitude, longitude and median house age, and builds the samples using the saved row indices. The full experiment handles this automatically. To prepare the data separately, run `python run.py data`.
 
-The files in [`splits/`](data/splits/) let each run use the same rows and scaling as the paper.
+The five files in [`splits/`](data/splits/) record which rows and scaling the paper used. The script creates `splits/local/` for the download cache, nine development samples and 90 reporting samples. These contain observations and stay off GitHub.
 
 | File | Purpose |
 | --- | --- |
@@ -135,7 +129,7 @@ code/
 └── settings.json
 ```
 
-Each script saves intermediate files in its own `logs/` folder. These files stay on your computer.
+Each model and regression script saves intermediate files in its own `logs/` folder. These files stay on your computer.
 
 - [`settings.json`](code/settings.json) stores fitting parameters, random seeds, search grids and expected diagnostic values.
 - `parameter_selection/` contains the optional searches. Use `python run.py tune <search>` with a search name from the tables below. Searches leave the saved settings unchanged.

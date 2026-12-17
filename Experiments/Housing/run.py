@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SPLITS = ROOT / "data/splits"
 WORK = Path(os.environ.get("DOWNSTREAM_BUILD", ROOT)).resolve()
+LOCAL_DATA = WORK / "data/splits/local"
 RESULTS = WORK / "outputs"
 VERIFY = os.environ.get("DOWNSTREAM_VERIFY", "0") == "1"
 GPU = os.environ.get("DOWNSTREAM_GPU_PYTHON", sys.executable)
@@ -37,8 +38,7 @@ SEARCHES = (
     "groupsort_search",
 )
 SCRIPTS = {
-    "download": "data/download/download.py",
-    "preprocess": "data/preprocess/preprocess.py",
+    "data": "data/prepare.py",
     "joint": "code/generative_models/run/joint/joint.py",
     "conditional": "code/generative_models/run/conditional/conditional.py",
     "diagnostics": "code/generative_models/run/diagnostics/diagnostics.py",
@@ -105,17 +105,17 @@ def case_key(n, r):
 
 
 def data_file(n, r):
-    return logs("preprocess") / ("final_" + case_key(n, r) + ".npz")
+    return LOCAL_DATA / ("final_" + case_key(n, r) + ".npz")
 
 
 def prepare():
-    module("preprocess").raw_data()
+    module("data").prepare()
 
 
 def development(g, reserve, split):
     indices = read(SPLITS / "housing_spline_reserves.json")[f"rep{reserve}"]
     order = np.random.default_rng(ncseed(1400, split)).permutation(indices)
-    full = module("preprocess").load_california_housing_split().full.matrix_xy_z()
+    full = module("data").load_california_housing_split().full.matrix_xy_z()
     return full[order[:3000]], full[order[3000:]]
 
 
@@ -183,7 +183,7 @@ def tune(name, sizes):
                 module(name).joint_pilot(logs(name))
     elif name in ("boosting", "diffusion"):
         if any(
-            not (logs("preprocess") / f"dev_g0_n{n}_s{s}.npz").exists()
+            not (LOCAL_DATA / f"dev_g0_n{n}_s{s}.npz").exists()
             for n in sizes
             for s in range(3)
         ):
@@ -316,7 +316,7 @@ def component(name):
     """Allow each leaf script to be run from any directory."""
     if name in SEARCHES:
         main(["tune", name, *sys.argv[1:]])
-    elif name in ("download", "preprocess"):
+    elif name == "data":
         main([name, *sys.argv[1:]])
     elif name == "summary":
         main(sys.argv[1:] or ["figure"])
@@ -425,7 +425,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     sizes = [args.n] if args.n else SIZES
     if args.stage == "download":
-        module("download").download()
+        module("data").download()
     elif args.stage in ("data", "preprocess"):
         prepare()
     elif args.stage == "environment":
