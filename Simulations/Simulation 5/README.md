@@ -9,6 +9,6 @@ python -m pip install -r requirements.txt
 python run.py
 ```
 
-The full run writes the numerical outputs under `build/fresh/` and the paper figure to `build/sim5_combined_bound.pdf`. Run `python run.py figure` to redraw the figure from the archived measurements or population laws. Use `python run.py figure --from-runs` to redraw it after a full run. The [run driver](run.py) lists the calculation and plotting scripts in execution order. The [logs](Logs) contain the original measurements. The [paper folder](paper) contains the original figure and verbatim LaTeX excerpts for this study.
+The full run writes the numerical outputs under `build/fresh/` and the figure to `build/sim5_combined_bound.pdf`. Use `python run.py figure --from-runs` to redraw it after a full run. The [run driver](run.py) lists the calculation and plotting scripts in execution order.
 
-The run also writes the five-row appendix coupling table as CSV and LaTeX under `build/fresh/results/sim5/`. The figure-only command writes the same table under `build/recorded/results/sim5/`.
+The run also writes the five coupling bounds for each smoothness level to `build/fresh/results/sim5/coupling_table.csv`.

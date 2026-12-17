@@ -1,12 +1,11 @@
-"""Write the application figure or verify the printed appendix table."""
+"""Write the application figure or check the diagnostic results."""
 import argparse
 import csv
 import json
 from pathlib import Path
-import re
 import sys
 
-from real_data import BUILD, DATASET, GROUPS, RECORDS, ROOT, read
+from real_data import BUILD, DATASET, DESIGN, RECORDS, ROOT, read
 from reporting import recorded_appendix
 
 
@@ -16,22 +15,25 @@ def table(fresh):
             rows = list(csv.DictReader(f))
     else:
         rows = recorded_appendix()
-    by_key = {(row["family"], int(row["group"]), int(row["n"])): row for row in rows}
-    tex = re.sub(r"(?<!\\)%[^\n]*", "", (ROOT / "paper/appendix.tex").read_text(encoding="utf-8"))
-    label = r"\label{tab:memorization-observed-" + DATASET + "}"
-    block, = [t for t in re.findall(r"\\begin\{table\}.*?\\end\{table\}", tex, re.S) if label in t]
-    expected = [[c.strip().replace("$","").replace("{,}",",") for c in line.strip().removesuffix("\\\\").split("&")]
-                for line in block.splitlines() if re.match(r"^\s*(500|2000|8000)\s*&", line)]
-    actual = []
-    for family in ("joint_ddpm", "conditional"):
-        for g in GROUPS:
-            for n in (500,2000,8000):
-                r = by_key[family, g, n]
-                actual.append([str(n), *[format(float(r[k]),".4f") for k in ("train_mse","test_mse","train_w1","test_w1")],
-                               format(float(r["ct"]),".3f"), f"{int(r['tolerance_matches'])}/{int(r['generated_records']):,}"])
-    if actual != expected:
-        raise ValueError("The computed diagnostic rows differ from the paper.")
-    print(f"Matched all {len(actual)} appendix rows.")
+    with (DESIGN / "expected_diagnostics.csv").open(newline="") as f:
+        expected = list(csv.DictReader(f))
+
+    def key(row):
+        return row["family"], int(row["group"]), int(row["n"])
+
+    by_key = {key(row): row for row in rows}
+    if len(rows) != len(expected) or set(by_key) != {key(row) for row in expected}:
+        raise ValueError("Unexpected diagnostic groups or sample sizes.")
+    for reference in expected:
+        actual = by_key[key(reference)]
+        for field in ("train_mse", "test_mse", "train_w1", "test_w1", "ct"):
+            precision = 3 if field == "ct" else 4
+            if format(float(actual[field]), f".{precision}f") != reference[field]:
+                raise ValueError(f"Diagnostic mismatch for {key(reference)}: {field}")
+        for field in ("tolerance_matches", "generated_records"):
+            if int(actual[field]) != int(reference[field]):
+                raise ValueError(f"Diagnostic mismatch for {key(reference)}: {field}")
+    print(f"Matched all {len(rows)} diagnostic rows.")
 
 
 def figure(fresh):
