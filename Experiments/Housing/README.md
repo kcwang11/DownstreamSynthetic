@@ -1,5 +1,15 @@
 # California Housing
 
+```text
+Housing/
+├── code/          Parameter selection, model fitting, regression and diagnostics.
+├── data/          Download and preprocessing scripts, plus saved sample splits.
+├── results/       Paper figure, estimates for each replication and diagnostic tables.
+├── README.md      Setup instructions and links to each method.
+├── run.py         Entry point for the full study, a single replication or one step.
+└── settings.json  Model settings, search grids, random seeds and device choices.
+```
+
 We estimate the association between median income and median house value after adjusting for latitude, longitude and median house age. Each of the three training sizes (500, 2,000 and 8,000) has 30 replications. The synthetic sample size is 20 times the training size.
 
 ## Results
