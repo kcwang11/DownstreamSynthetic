@@ -11,12 +11,37 @@ We estimate the association between median income and median house value after a
 | [Figure data](results/figure_data.csv) | Means, standard errors and 95% intervals for the 18 plotted points. |
 | [Appendix diagnostics](results/appendix_diagnostics.csv) | Training and test losses, Wasserstein distances and copying diagnostics by generator and sample size. |
 
-The coefficient error is the squared difference from the real training estimate, averaged across replications. To redraw the figure from the included coefficients, use Python 3.12 and run these commands from this folder.
+The coefficient error is the squared difference from the real training estimate, averaged across replications. To redraw the figure from the included coefficients, install the [CPU dependencies](#cpu-environment) and run `python run.py figure`.
 
-```sh
-python -m pip install -r requirements-cpu.txt
-python run.py figure
+## Requirements
+
+Run these commands in PowerShell from `Experiments/Housing/`. The study used separate Python environments for CPU and GPU work.
+
+### CPU environment
+
+Use Python 3.12.3 for data preparation, regression and plotting. With the CPU environment active, run
+
+```powershell
+python -m pip install `
+    numpy==1.26.4 scipy==1.12.0 joblib==1.4.2 matplotlib==3.10.0 `
+    numba==0.65.0 threadpoolctl==3.5.0 POT==0.9.7.post1 torch==2.4.1 `
+    scikit-learn==1.6.1 pandas==2.2.3 llvmlite==0.47.0 fonttools==4.55.3 `
+    pillow==11.1.0 contourpy==1.3.1 kiwisolver==1.4.8 psutil==5.9.0
 ```
+
+### GPU environment
+
+Refitting the models also requires a separate GPU environment. The study used Python 3.12.15 with CUDA 12.8. Replace the example path with your GPU environment’s Python executable.
+
+```powershell
+$env:DOWNSTREAM_GPU_PYTHON = 'C:\path\to\cuda-environment\python.exe'
+& $env:DOWNSTREAM_GPU_PYTHON -m pip install `
+    --extra-index-url https://download.pytorch.org/whl/cu128 `
+    torch==2.11.0+cu128 numpy==2.5.4 scipy==1.18.1 scikit-learn==1.9.1 `
+    pandas==3.1.0 joblib==1.6.0 threadpoolctl==3.7.0
+```
+
+Keep the CPU environment active and use the same PowerShell session for the full run. The runner uses `DOWNSTREAM_GPU_PYTHON` for GPU fits.
 
 ## Data
 
@@ -48,11 +73,9 @@ The baseline, calibration and both constrained regressions share the same joint 
 
 ## Refit the study
 
-The [runner](run.py) uses the recorded seeds, device choices and settings in [settings.json](settings.json). The paper used Python 3.12.3 for CPU work and a separate Python 3.12.15 environment with CUDA 12.8 for GPU fits. After installing the CPU requirements above, set the GPU interpreter path in PowerShell.
+The [runner](run.py) uses the recorded seeds, device choices and settings in [settings.json](settings.json). After setting up [both environments](#requirements), run
 
 ```powershell
-$env:DOWNSTREAM_GPU_PYTHON = 'C:\path\to\cuda-environment\python.exe'
-& $env:DOWNSTREAM_GPU_PYTHON -m pip install -r requirements-cuda.txt
 python run.py data
 python run.py all
 ```

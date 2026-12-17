@@ -91,14 +91,7 @@ The same commands work for Simulations 2–5 with the corresponding script and d
 
 ## Running the experiments
 
-Run the following commands in PowerShell from either `Experiments/Housing/` or `Experiments/NHANES/`. The paper used separate Python 3.12 environments for CPU and GPU work, with CUDA 12.8 for the GPU fits. Replace the example path with the Python executable in your GPU environment.
-
-```powershell
-python -m pip install -r requirements-cpu.txt
-$env:DOWNSTREAM_GPU_PYTHON = 'C:\path\to\cuda-environment\python.exe'
-& $env:DOWNSTREAM_GPU_PYTHON -m pip install -r requirements-cuda.txt
-$env:DOWNSTREAM_VERIFY = "0"
-```
+Before preparing the data, follow the setup instructions for [Housing](Experiments/Housing/README.md#requirements) or [NHANES](Experiments/NHANES/README.md#run-the-experiment). Run the commands below from the corresponding experiment folder in the same PowerShell session.
 
 The repository excludes raw data and archived run logs. Setting `DOWNSTREAM_VERIFY` to `0` skips comparisons with those logs.
 
