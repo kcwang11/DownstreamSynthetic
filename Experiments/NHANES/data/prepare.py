@@ -312,7 +312,7 @@ def raw_data():
             valid=matrix[row["validation_indices"]],
             reference=matrix[row["reference_indices"]],
         )
-    for row in splits["reporting_records"]:
+    for row in splits["pilot_records"] + splits["reporting_records"]:
         g, n, r = row["g"], row["n"], row["replication"]
         key = f"g{g}_n{n}_r{r}"
         ix = np.random.default_rng(ncseed(70, r)).permutation(cohort["pool"])[:n]

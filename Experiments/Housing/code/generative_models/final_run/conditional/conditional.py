@@ -20,7 +20,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from run import case_key, data_file, logs, run_gpu, seed, settings, write
+from run import case_key, data_file, logs, seed, settings, write
 
 
 def betas(steps=200):
@@ -286,12 +286,11 @@ def generate(stage, n, r):
         train = samples["train"]
         held = np.vstack((samples["test"], samples["other"]))
     torch.set_num_threads(1)
-    torch.backends.cuda.matmul.allow_tf32 = False
     torch.use_deterministic_algorithms(True)
     groups = []
     if stage == "z":
         # The code used an empty collection for Housing categorical groups.
-        fit_diffusion(
+        model = fit_diffusion(
             train[:, k:],
             None,
             s["z_config"],
@@ -299,8 +298,8 @@ def generate(stage, n, r):
             [s["z_updates"]],
             lambda u, model: model.save(folder / "z_model.npz"),
             groups,
+            device="cpu",
         )
-        model = Diffusion.load(folder / "z_model.npz", "cuda")
         np.savez(
             folder / "z.npz",
             release=model.generate(None, spec["release_z_seed"], size=m),
@@ -308,15 +307,15 @@ def generate(stage, n, r):
         )
     elif stage == "response":
         a = np.load(folder / "response_inputs.npz")
-        fit_diffusion(
+        model = fit_diffusion(
             a["target"],
             train[:, k:],
             s["response_config"],
             seed(14, g, n, r),
             [s["response_updates"]],
             lambda u, model: model.save(folder / "response_model.npz"),
+            device="cpu",
         )
-        model = Diffusion.load(folder / "response_model.npz", "cuda")
         z = np.load(folder / "z.npz")
         arrays = {}
         for which in ("release", "diagnostic"):
@@ -336,7 +335,7 @@ def generate(stage, n, r):
 def fit_case(n, r):
     key = case_key(n, r)
     means = settings("fit_settings")["groups"][f"g0_n{n}"]["means"]
-    run_gpu("conditional", "z", n, r)
+    generate("z", n, r)
     folder = logs("conditional") / key
     with np.load(data_file(n, r)) as samples:
         train = samples["train"]
@@ -351,4 +350,4 @@ def fit_case(n, r):
     np.savez(
         folder / "response_inputs.npz", target=residual, held_target=held_residual, **predictions
     )
-    run_gpu("conditional", "response", n, r)
+    generate("response", n, r)

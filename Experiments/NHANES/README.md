@@ -61,7 +61,7 @@ $env:DOWNSTREAM_GPU_PYTHON = "$PWD\.venv-gpu\Scripts\python.exe"
 python run.py all
 ```
 
-The script prepares the data and fits the models using the saved settings.
+The script prepares the data and fits the models using the saved settings. The code counts from zero, so indices `2`–`31` correspond to replications 3–32 in [Table S18](https://arxiv.org/pdf/2612.23804#page=89). The last two run entirely on CPU.
 
 ### 4. View the results
 
@@ -75,13 +75,13 @@ To run a single step, use the first two lines of step 3, then choose a command b
 | Task | Command |
 | --- | --- |
 | Download and prepare the data | `python run.py data` |
-| Run one HDL replication | `python run.py case --group 1 --n 500 --rep 0` |
-| Run only calibration for that replication | `python run.py case --group 1 --n 500 --rep 0 --method calibrated` |
-| Fit only the joint generator | `python run.py case --group 1 --n 500 --rep 0 --only joint` |
+| Run one HDL replication | `python run.py case --group 1 --n 500 --rep 2` |
+| Run only calibration for that replication | `python run.py case --group 1 --n 500 --rep 2 --method calibrated` |
+| Fit only the joint generator | `python run.py case --group 1 --n 500 --rep 2 --only joint` |
 | Repeat a parameter search | `python run.py tune boosting --group 1 --n 500` |
 | See all options | `python run.py --help` |
 
-Use `--group 1` for HDL cholesterol or `--group 2` for systolic blood pressure. Choose `--n` from `500`, `2000` or `8000` and `--rep` from `0` through `29`. The [regressions table](#regressions) lists the five `--method` names.
+Use `--group 1` for HDL cholesterol or `--group 2` for systolic blood pressure. Choose `--n` from `500`, `2000` or `8000` and `--rep` from `2` through `31`. The [regressions table](#regressions) lists the five `--method` names.
 
 Use `python run.py tune <search>` with a search name from the [Code](#code) tables below. Searches leave the saved settings unchanged. Run `python run.py tune pilot` without `--group` or `--n` to compare both outcomes at all three training sizes.
 
@@ -112,7 +112,7 @@ data/
 | `nhanes_holdouts.json.gz` | Held-out row order for each outcome, training size and replication. |
 | `nhanes_native_holdouts.json` | Original held-out row order for the joint model’s test loss. |
 | `nhanes_pilot_indices.zip` | Row indices and partition seeds for the conditional pilot’s diagnostics. |
-| `splits.json.gz` | Row indices for development and the list of reporting replications. |
+| `splits.json.gz` | Development row indices and separate lists of pilot and reporting replications. |
 
 ## Code
 
@@ -157,7 +157,7 @@ In `fit_settings.groups`, each key identifies an outcome and training size. For 
 | `joint_search` | [`select_joint.py`](code/generative_models/parameter_selection/joint/select_joint.py) compares joint diffusion models. | Model candidates and checkpoints in `joint_grid`, `joint_candidates` and `joint_checkpoints` in [`settings.json`](code/settings.json). |
 | `boosting` | [`select_means.py`](code/generative_models/parameter_selection/conditional/means/select_means.py) tunes the boosted trees that estimate conditional means. | Learning rates and tree sizes under `boosting_grid` in [`settings.json`](code/settings.json). |
 | `diffusion` | [`select_diffusion.py`](code/generative_models/parameter_selection/conditional/diffusion/select_diffusion.py) tunes the diffusion models for covariates and residuals. | Dropout rates, weight decay and training checkpoints in `size_grid()`. |
-| `pilot` | [`select_pilot.py`](code/generative_models/parameter_selection/conditional/pilot/select_pilot.py) compares conditional generators for both outcomes using replications 0 and 1, which also appear in the reported results. | Pilot configurations in `nhanes_pilot_settings` in [`settings.json`](code/settings.json) and training checkpoints in `UPDATES`. |
+| `pilot` | [`select_pilot.py`](code/generative_models/parameter_selection/conditional/pilot/select_pilot.py) compares conditional generators for both outcomes using indices `0` and `1`, both excluded from the reported results. | Pilot configurations in `nhanes_pilot_settings` in [`settings.json`](code/settings.json) and training checkpoints in `UPDATES`. |
 
 [`diagnostics.py`](code/generative_models/final_run/diagnostics/diagnostics.py) evaluates both generators. It includes the copying test from [Meehan et al.](https://github.com/casey-meehan/data-copying) and its license.
 

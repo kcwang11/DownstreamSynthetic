@@ -33,6 +33,10 @@ os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
 import numpy as np
 
 GROUPS = (1, 2)
+# Zero-based indices. The two pilot replications are excluded from Table S18's reporting set.
+PILOT_REPS = range(2)
+CPU_REPS = (30, 31)
+REPORT_REPS = range(2, 32)
 SIZES = (500, 2000, 8000)
 METHODS = ("ordinary", "conditional", "calibrated", "constrained_spline", "constrained_nn")
 SEARCHES = (
@@ -172,7 +176,7 @@ def tune(name, groups, sizes):
         or (
             name == "pilot"
             and any(
-                not data_file(g, n, r).exists() for g in GROUPS for n in SIZES for r in range(2)
+                not data_file(g, n, r).exists() for g in GROUPS for n in SIZES for r in PILOT_REPS
             )
         )
     ):
@@ -286,6 +290,16 @@ def case(g, n, r, methods=METHODS, only=None):
     import torch
 
     torch.set_num_threads(1)
+    if r in CPU_REPS:
+        from threadpoolctl import threadpool_limits
+
+        torch.set_num_interop_threads(1)
+        with threadpool_limits(limits=1):
+            return run_case(g, n, r, methods, only)
+    return run_case(g, n, r, methods, only)
+
+
+def run_case(g, n, r, methods, only):
     if not data_file(g, n, r).exists():
         prepare()
     if only in ("joint", "conditional"):
@@ -406,7 +420,7 @@ def main(argv=None):
     )
     parser.add_argument("search", nargs="?", choices=SEARCHES)
     parser.add_argument("--n", type=int, choices=SIZES)
-    parser.add_argument("--rep", type=int, choices=range(30))
+    parser.add_argument("--rep", type=int, choices=REPORT_REPS)
     parser.add_argument(
         "--group",
         type=int,
@@ -471,11 +485,12 @@ def main(argv=None):
         if args.method:
             methods = (args.method,)
         if args.stage == "case":
-            case(groups[0], args.n or 500, args.rep or 0, methods, args.only)
+            rep = args.rep if args.rep is not None else REPORT_REPS.start
+            case(groups[0], args.n or 500, rep, methods, args.only)
             return
         if args.only:
             parser.error("Use --only with case.")
-        reps = range(30) if args.rep is None else [args.rep]
+        reps = REPORT_REPS if args.rep is None else [args.rep]
         for g in groups:
             for n in sizes:
                 for r in reps:

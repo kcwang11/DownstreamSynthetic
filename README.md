@@ -47,9 +47,8 @@ The paper provides five main results:
 
 We examine each of these results in a simulation study. We further examine the three remedies in two real-data experiments using California Housing and NHANES. Each simulation/experiment has its own self-contained folder.
 
+## Organization
 
-
-## Orgainization
 The repository is organized to have one folder per study, containing all materials needed for that study.
 
 | Study | Contents |
@@ -68,46 +67,37 @@ Each simulation may be run independently from the Python script in its folder. I
 
 The two experiments use public data from California Housing and NHANES. Each experiment folder contains the code to prepare the data, fit the joint and conditional generative models, and run the downstream regressions. The [Housing](Experiments/Housing/README.md) and [NHANES](Experiments/NHANES/README.md) guides link to the fitting and tuning scripts for each method.
 
-The optional [`reproduce.py`](reproduce.py) script runs multiple studies from the repository root. Use `python reproduce.py simulations` to run all five simulations, or add `--sim 1 3` to run only Simulations 1 and 3. After completing the [experiment setup](#running-the-experiments), use `python reproduce.py data` to prepare both datasets and `python reproduce.py applications` to run both experiments. The `figures` command redraws figures from saved results and collects the PDFs in `build/figures/`.
+## Redrawing the figures
+
+To redraw all seven figures from the saved CSVs, run these commands from the repository root with Python 3.12. No data downloads or model fitting are needed.
+
+```sh
+python -m pip install numpy==1.26.4 scipy==1.12.0 joblib==1.4.2 matplotlib==3.10.0 numba==0.65.0 threadpoolctl==3.5.0
+python reproduce.py figures
+```
+
+[`reproduce.py`](reproduce.py) collects the PDFs in `build/figures/`. To redraw only selected simulations, use `python reproduce.py figures --sim 1 3`, for example.
 
 ## Running the simulations
 
-Use Python 3.12. Each script lists the packages it needs and the command to install them. The simulations generate their own data.
-
-For example, to reproduce Simulation 1 from the repository root, run
+After installing the packages above, run any simulation from the repository root. For example, to run [Simulation 1](<Simulations/Simulation 1/simulation_1.py>), use
 
 ```sh
-python -m pip install numpy==1.26.4 scipy==1.12.0 joblib==1.4.2 matplotlib==3.10.0
 python "Simulations/Simulation 1/simulation_1.py"
 ```
 
-A full run replaces the files in [`outputs/`](<Simulations/Simulation 1/outputs/>). To redraw just the figure from the included CSVs, use
-
-```sh
-python "Simulations/Simulation 1/simulation_1.py" --figure-only
-```
-
-The same commands work for Simulations 2–5 with the corresponding script and dependencies. To redraw all five figures, install the dependencies for all five scripts and run `python reproduce.py figures --sim 1 2 3 4 5`.
+Each script generates its own data and replaces the CSVs and PDF in its `outputs/` folder. Use `python reproduce.py simulations` to run all five or `python reproduce.py simulations --sim 1 3` to run only Simulations 1 and 3.
 
 ## Running the experiments
 
-Before preparing the data, follow the setup instructions for [Housing](Experiments/Housing/README.md#requirements) or [NHANES](Experiments/NHANES/README.md#requirements). Run the commands below from the corresponding experiment folder in the same PowerShell session.
-
-The repository excludes raw data and archived run logs. Setting `DOWNSTREAM_VERIFY` to `0` skips comparisons with those logs.
-
-### Obtain the data
-
-The [California Housing preparation script](Experiments/Housing/data/prepare.py) downloads the dataset through scikit-learn, scales the covariates and prepares the sample splits. The download and prepared samples stay local in `data/splits/local/`.
-
-The [NHANES preparation script](Experiments/NHANES/data/prepare.py) downloads 42 public-use XPT files from the CDC for the six 2007–2018 survey cycles, constructs the cohort and prepares the sample splits. It reuses downloads in `data/splits/local/`. To download the files separately, run `python run.py download` in `Experiments/NHANES/`.
-
-### Prepare the data and fit the models
-
-In either experiment folder, run the following commands to preprocess the data, construct the samples, and fit the models. Each study saves the paper results in its own outputs folder ([Housing](Experiments/Housing/outputs/) and [NHANES](Experiments/NHANES/outputs/)).
+Follow the setup instructions for [Housing](Experiments/Housing/README.md#requirements) or [NHANES](Experiments/NHANES/README.md#requirements). In the same PowerShell session, run this command from the experiment folder.
 
 ```powershell
-python run.py data
 python run.py all
 ```
 
-Both studies compare joint generation, conditional generation, calibration and two constrained regressions (spline and GroupSort). To try a single replication first, run `python run.py case --n 500 --rep 0`.
+The script downloads and prepares the data, fits the models and replaces the CSVs and PDF in [Housing](Experiments/Housing/outputs/) or [NHANES](Experiments/NHANES/outputs/). To try one replication first, use `python run.py case --n 500`.
+
+The [Housing script](Experiments/Housing/data/prepare.py) downloads California Housing through scikit-learn. The [NHANES script](Experiments/NHANES/data/prepare.py) downloads 42 public-use files from the CDC for the six 2007–2018 survey cycles. Raw data and prepared samples stay in each study’s `data/splits/local/` folder.
+
+To run both experiments from the repository root with the NHANES environments configured, use `python reproduce.py applications`. To prepare both datasets without fitting models, use `python reproduce.py data`.

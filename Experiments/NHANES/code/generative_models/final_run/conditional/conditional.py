@@ -19,7 +19,7 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
-from run import LOCAL_DATA, case_key, data_file, logs, read, run_gpu, seed, settings, write
+from run import CPU_REPS, LOCAL_DATA, case_key, data_file, logs, read, run_gpu, seed, settings, write
 from torch import nn
 
 
@@ -290,7 +290,7 @@ def fit_means(matrix, configs, seed):
     return means, matrix[:, :k] - prediction
 
 
-def generate(stage, g, n, r):
+def generate(stage, g, n, r, device="cuda"):
     k = 3
     key = case_key(g, n, r)
     folder = logs("conditional") / key
@@ -314,8 +314,9 @@ def generate(stage, g, n, r):
             [s["z_updates"]],
             lambda u, model: model.save(folder / "z_model.npz"),
             groups,
+            device=device,
         )
-        model = Diffusion.load(folder / "z_model.npz", "cuda")
+        model = Diffusion.load(folder / "z_model.npz", device)
         np.savez(
             folder / "z.npz",
             release=model.generate(None, spec["release_z_seed"], size=m),
@@ -330,8 +331,9 @@ def generate(stage, g, n, r):
             seed(14, g, n, r),
             [s["response_updates"]],
             lambda u, model: model.save(folder / "response_model.npz"),
+            device=device,
         )
-        model = Diffusion.load(folder / "response_model.npz", "cuda")
+        model = Diffusion.load(folder / "response_model.npz", device)
         z = np.load(folder / "z.npz")
         arrays = {}
         for which in ("release", "diagnostic"):
@@ -349,11 +351,22 @@ def generate(stage, g, n, r):
         write(folder / "conditional_loss.json", losses)
 
 
+def run_stage(stage, g, n, r):
+    if r not in CPU_REPS:
+        return run_gpu("conditional", stage, g, n, r)
+    # The two replacement replications used the CPU for both diffusion stages.
+    previous = torch.are_deterministic_algorithms_enabled()
+    try:
+        generate(stage, g, n, r, device="cpu")
+    finally:
+        torch.use_deterministic_algorithms(previous)
+
+
 def fit_case(g, n, r):
     key = case_key(g, n, r)
     config = settings("fit_settings")["groups"][f"g{g}_n{n}"]
     folder = logs("conditional") / key
-    run_gpu("conditional", "z", g, n, r)
+    run_stage("z", g, n, r)
     with np.load(data_file(g, n, r)) as samples:
         train = samples["train"]
         held = np.vstack((samples["test"], samples["other"]))
@@ -378,4 +391,4 @@ def fit_case(g, n, r):
         held_target=np.linalg.solve(factor, (held_residual - loc).T).T,
         **predictions,
     )
-    run_gpu("conditional", "response", g, n, r)
+    run_stage("response", g, n, r)

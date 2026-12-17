@@ -261,7 +261,7 @@ def generate(n, r):
     model = fit_ddpm_generator(
         TabularSample.from_matrix_xy_z(train),
         housing_seed(n, r, 0, 10),
-        DdpmSettings(device="cuda", float32_matmul_precision="high"),
+        DdpmSettings(device="cpu", float32_matmul_precision="high"),
     )
     seeds = spec["generation_seeds"]
     diagnostic = np.vstack(

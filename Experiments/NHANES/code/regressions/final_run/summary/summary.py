@@ -22,7 +22,7 @@ from run import ROOT, case_key, logs, read, settings
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from run import RESULTS, SIZES
+from run import REPORT_REPS, RESULTS, SIZES
 from scipy.stats import t
 
 PUBLISHED = ROOT / "outputs"
@@ -34,7 +34,7 @@ OWNERS = {
     "constrained_nn": "groupsort",
 }
 FAMILIES = ("joint_ddpm", "conditional")
-REPLICATIONS = 30
+REPLICATIONS = len(REPORT_REPS)
 OUTCOMES = {1: "hdl", 2: "sbp"}
 COVARIATES = ("bmi", "waist")
 
@@ -70,7 +70,7 @@ def collect():
     groups = {}
     for g, outcome in OUTCOMES.items():
         for n in SIZES:
-            for r in range(REPLICATIONS):
+            for r in REPORT_REPS:
                 key = case_key(g, n, r)
                 row = dict(group=g, outcome=outcome, n=n, replication=r, m=n * 20)
                 for method, owner in OWNERS.items():
@@ -118,13 +118,13 @@ def check_table():
 
 def compute(rows):
     keyed = {(int(row["group"]), int(row["n"]), int(row["replication"])): row for row in rows}
-    expected = {(g, n, r) for g in OUTCOMES for n in SIZES for r in range(REPLICATIONS)}
+    expected = {(g, n, r) for g in OUTCOMES for n in SIZES for r in REPORT_REPS}
     if len(rows) != len(expected) or set(keyed) != expected:
         raise ValueError("Expected 30 distinct replications for each outcome and sample size.")
     points = []
     for g, outcome in OUTCOMES.items():
         for n in SIZES:
-            group = [keyed[g, n, r] for r in range(REPLICATIONS)]
+            group = [keyed[g, n, r] for r in REPORT_REPS]
             if any(row["outcome"] != outcome for row in group):
                 raise ValueError("Incorrect outcome label")
             if any(int(row["m"]) != 20 * n for row in group):
@@ -222,7 +222,7 @@ METHODS = {
 def appendix_rows(records):
     output = []
     for (g, n, family), values in sorted(records.items()):
-        if len(values) != 30:
+        if len(values) != REPLICATIONS:
             raise ValueError(f"Missing replications in group {g}, n={n}, {family}")
         row = dict(group=g, n=n, family=family)
         for key in ("train_mse", "test_mse", "train_w1", "test_w1", "ct"):

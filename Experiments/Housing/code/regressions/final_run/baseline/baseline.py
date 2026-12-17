@@ -54,7 +54,15 @@ class NuisanceSettings:
         return asdict(self)
 
 
+# The spline pilot used the original defaults. Table S9 uses the selected hgb_5 fit.
 PRIMARY_NUISANCE_SETTINGS = NuisanceSettings()
+FINAL_NUISANCE_SETTINGS = NuisanceSettings(
+    hgb_max_iter=4000,
+    hgb_learning_rate=0.01,
+    hgb_max_leaf_nodes=15,
+    hgb_min_samples_leaf=20,
+    hgb_l2_regularization=1,
+)
 
 
 def make_nuisance_learner(name: LearnerName, settings: NuisanceSettings, random_seed: int):
@@ -154,7 +162,7 @@ def coefficient_from_predictions(
 def ordinary_coefficient(
     sample: TabularSample,
     random_seed: int,
-    settings: NuisanceSettings = PRIMARY_NUISANCE_SETTINGS,
+    settings: NuisanceSettings = FINAL_NUISANCE_SETTINGS,
 ) -> float:
     return cross_fitted_coefficient(
         sample,

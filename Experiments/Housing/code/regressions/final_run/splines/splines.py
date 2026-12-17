@@ -161,7 +161,7 @@ def fit(z, y, config, max_iterations=10000, certify=True):
 
 
 def fit_fold(z, y, config, random_seed):
-    fitted = fit(z, y, config)
+    fitted = fit(z, y, config, max_iterations=100_000, certify=True)
     return fitted, fitted.diagnostics
 
 

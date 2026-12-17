@@ -17,9 +17,7 @@ Housing/
 
 ### Requirements
 
-You’ll need Python 3.12 and, for the full experiment, an NVIDIA GPU with a CUDA 12.8-compatible driver.
-
-Open PowerShell in `Experiments/Housing/`. Complete steps 1 and 2 once. For each subsequent run, start at step 3.
+The 90 reporting runs use Python 3.12 on CPU. Open PowerShell in `Experiments/Housing/`. Complete step 1 once and start at step 2 on subsequent runs.
 
 ### 1. Set up the CPU environment
 
@@ -33,7 +31,7 @@ py -3.12 -m venv .venv-cpu
 ```
 
 <details>
-<summary>Optional shortcut for redrawing the figure without a GPU</summary>
+<summary>Redraw the figure from saved results</summary>
 
 Run the following command to rebuild the PDF and `figure_data.csv` from the included [coefficient estimates](outputs/coefficients.csv). You can skip the remaining steps.
 
@@ -43,36 +41,25 @@ Run the following command to rebuild the PDF and `figure_data.csv` from the incl
 
 </details>
 
-### 2. Set up the GPU for model fitting
-
-```powershell
-py -3.12 -m venv .venv-gpu
-.\.venv-gpu\Scripts\python.exe -m pip install `
-    --extra-index-url https://download.pytorch.org/whl/cu128 `
-    torch==2.11.0+cu128 numpy==2.5.4 scipy==1.18.1 scikit-learn==1.9.1 `
-    pandas==3.1.0 joblib==1.6.0 threadpoolctl==3.7.0
-```
-
-### 3. Run all 90 replications
+### 2. Run all 90 replications
 
 The full run replaces the files in [`outputs/`](#outputs).
 
 ```powershell
 .\.venv-cpu\Scripts\Activate.ps1
-$env:DOWNSTREAM_GPU_PYTHON = "$PWD\.venv-gpu\Scripts\python.exe"
 python run.py all
 ```
 
 The script prepares the data and fits the models using the saved settings.
 
-### 4. View the results
+### 3. View the results
 
 Open the [figure](outputs/housing_remedy_mse.pdf) or the [coefficient estimates for each replication](outputs/coefficients.csv).
 
 <details>
 <summary>Optional commands for individual steps</summary>
 
-To run a single step, use the first two lines of step 3, then choose a command below.
+Activate the CPU environment as in step 2, then choose a command below.
 
 | Task | Command |
 | --- | --- |
@@ -88,6 +75,22 @@ Choose `--n` from `500`, `2000` or `8000` and `--rep` from `0` through `29`. The
 Use `python run.py tune <search>` with a search name from the [Code](#code) tables below. Searches leave the saved settings unchanged.
 
 Individual cases save their results in the corresponding `logs/` folders. If you ran all 90 cases separately, use `python run.py figure --from-runs` to collect the CSVs and draw the figure, then `python run.py tables` to check the diagnostic table.
+
+</details>
+
+<details>
+<summary>GPU setup for optional parameter searches</summary>
+
+The `joint_search`, `baseline_search` and `diffusion` searches require an NVIDIA GPU with a CUDA 12.8-compatible driver. Run the following in the same PowerShell session before repeating one of these searches.
+
+```powershell
+py -3.12 -m venv .venv-gpu
+.\.venv-gpu\Scripts\python.exe -m pip install `
+    --extra-index-url https://download.pytorch.org/whl/cu128 `
+    torch==2.11.0+cu128 numpy==2.5.4 scipy==1.18.1 scikit-learn==1.9.1 `
+    pandas==3.1.0 joblib==1.6.0 threadpoolctl==3.7.0
+$env:DOWNSTREAM_GPU_PYTHON = "$PWD\.venv-gpu\Scripts\python.exe"
+```
 
 </details>
 
@@ -166,8 +169,8 @@ The baseline, calibration and both constrained regressions use the same joint sy
 
 | Method or search | What the file does | What you can change |
 | --- | --- | --- |
-| `ordinary` (no remedy) | [`baseline.py`](code/regressions/final_run/baseline/baseline.py) estimates the income coefficient on the real and joint synthetic samples using cross-fitting. | The boosting settings in `NuisanceSettings` and the number of folds in `ordinary_coefficient()`. |
-| `conditional` (Remedy 1) | [`baseline.py`](code/regressions/final_run/baseline/baseline.py) applies the same estimator to the conditional sample. | Use the [conditional generator settings](#generative-models) to change the sample. `NuisanceSettings` is shared with `ordinary`. |
+| `ordinary` (no remedy) | [`baseline.py`](code/regressions/final_run/baseline/baseline.py) estimates the income coefficient on the real and joint synthetic samples using cross-fitting. | The boosting settings in `FINAL_NUISANCE_SETTINGS` ([Table S9](https://arxiv.org/pdf/2612.23804#page=82)) and the number of folds in `ordinary_coefficient()`. |
+| `conditional` (Remedy 1) | [`baseline.py`](code/regressions/final_run/baseline/baseline.py) applies the same estimator to the conditional sample. | Use the [conditional generator settings](#generative-models) to change the sample. The regression shares `FINAL_NUISANCE_SETTINGS` with `ordinary`. |
 | `calibrated` (Remedy 2) | [`calibration.py`](code/regressions/final_run/calibration/calibration.py) calibrates the joint sample before estimating the coefficient. | The adjustment to synthetic house values in `calibrated_coefficient()`. |
 | `constrained_spline` (Remedy 3) | [`splines.py`](code/regressions/final_run/splines/splines.py) fits constrained splines for income and house value. | The number of intervals and slope bounds in each training size’s `spline` entry under `fit_settings.groups` in [`settings.json`](code/settings.json). |
 | `constrained_nn` (Remedy 3) | [`groupsort.py`](code/regressions/final_run/groupsort/groupsort.py) fits constrained GroupSort neural networks for income and house value. | Network width and depth under `fit_settings.groupsort` in [`settings.json`](code/settings.json). Edit `STOP_RULE` in the script for early stopping. |

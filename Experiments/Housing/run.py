@@ -22,7 +22,14 @@ VERIFY = os.environ.get("DOWNSTREAM_VERIFY", "0") == "1"
 GPU = os.environ.get("DOWNSTREAM_GPU_PYTHON", sys.executable)
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "code"))
-for name in ("MKL_NUM_THREADS", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+for name in (
+    "MKL_NUM_THREADS",
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "BLIS_NUM_THREADS",
+    "NUMBA_NUM_THREADS",
+):
     os.environ[name] = "1"
 os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
 import numpy as np
@@ -158,11 +165,7 @@ def run_gpu(name, stage, n, r):
 
 def worker(name, stage, *values):
     args = list(map(int, values))
-    if name == "joint":
-        module("joint").generate(*args)
-    elif name == "conditional":
-        module(name).generate(stage, *args)
-    elif name == "groupsort":
+    if name == "groupsort":
         module(name).groupsort(*args, "cuda")
     elif name == "diffusion":
         module(name).gpu_fit(stage, 0, *args)
@@ -202,7 +205,7 @@ def tune(name, sizes):
 
 def generate(name, n, r):
     if name == "joint":
-        run_gpu(name, "joint", n, r)
+        module(name).generate(n, r)
     else:
         module(name).fit_case(n, r)
 
@@ -286,7 +289,16 @@ def analyze(n, r, methods):
 def case(n, r, methods=METHODS, only=None):
     import torch
 
+    from threadpoolctl import threadpool_limits
+
     torch.set_num_threads(1)
+    torch.set_num_interop_threads(1)
+    torch.use_deterministic_algorithms(True)
+    with threadpool_limits(limits=1):
+        run_case(n, r, methods, only)
+
+
+def run_case(n, r, methods, only):
     if not data_file(n, r).exists():
         prepare()
     if only in ("joint", "conditional"):
