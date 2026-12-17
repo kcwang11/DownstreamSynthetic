@@ -1,4 +1,4 @@
-"""Run the simulations and experiments or collect their figures."""
+"""Run the studies or redraw their figures from saved numerical results."""
 import argparse
 import os
 from pathlib import Path
@@ -7,61 +7,57 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
-SIMULATION_1 = ROOT / "Simulations" / "Simulation 1"
 BUILD = Path(os.environ.get("DOWNSTREAM_BUILD", ROOT / "build")).resolve()
 
 
-def studies(ids):
-    return [ROOT / "Simulations" / f"Simulation {n}" for n in ids]
-
-
-def applications():
-    return [ROOT / "Experiments" / name for name in ("Housing","NHANES")]
-
-
-def study_build(study):
+def study_output(folder):
     if "DOWNSTREAM_BUILD" in os.environ:
-        return BUILD / study.relative_to(ROOT)
-    return study / ("outputs" if study == SIMULATION_1 else "build")
+        return BUILD / folder.relative_to(ROOT)
+    return folder / ("outputs" if folder.parent.name == "Simulations" else "build")
 
 
-def invoke(study, *args):
-    env = dict(os.environ, DOWNSTREAM_BUILD=str(study_build(study)), PYTHONDONTWRITEBYTECODE="1")
-    script = study / "run.py"
-    if study == SIMULATION_1:
-        script = study / "simulation_1.py"
-        if args[0] == "figure":
-            source = study_build(study) if "--from-runs" in args else study / "outputs"
-            args = ("--figure-only", str(source))
-        else:
-            args = args[1:]
-    subprocess.run([sys.executable, "-B", str(script), *args], cwd=study, env=env, check=True)
+def invoke(script, *args):
+    folder = script.parent
+    env = dict(os.environ, DOWNSTREAM_BUILD=str(study_output(folder)), PYTHONDONTWRITEBYTECODE="1")
+    subprocess.run([sys.executable, "-B", str(script), *args], cwd=folder, env=env, check=True)
+
+
+def collect_figure(folder):
+    figure, = study_output(folder).glob("*.pdf")
+    dest = BUILD / "figures"
+    dest.mkdir(exist_ok=True, parents=True)
+    shutil.copy2(figure, dest / figure.name)
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage",choices=["figures","simulations","applications","data"])
-    p.add_argument("--sim", type=int, nargs="+", choices=range(1, 6), help="Limit runs or figures to these simulations")
-    p.add_argument("--workers",type=int,default=12)
-    p.add_argument("--from-runs",action="store_true")
-    args=p.parse_args()
-    selected = studies(args.sim or range(1, 6))
-    if args.stage == "simulations":
-        for folder in selected:
-            invoke(folder,"all","--workers",str(args.workers))
-    elif args.stage in ("applications","data"):
-        for folder in applications():
-            invoke(folder,"all" if args.stage=="applications" else "data")
-    else:
-        dest = BUILD / "figures"
-        dest.mkdir(exist_ok=True,parents=True)
-        if args.sim is None:
-            selected.extend(applications())
-        for folder in selected:
-            invoke(folder,"figure",*(["--from-runs"] if args.from_runs else []))
-            # Each study writes its final PDF to the top of its build directory.
-            figure, = study_build(folder).glob("*.pdf")
-            shutil.copy2(figure, dest / figure.name)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stage", choices=["figures", "simulations", "applications", "data"])
+    parser.add_argument("--sim", type=int, nargs="+", choices=range(1, 6),
+                        help="Limit runs or figures to these simulations")
+    parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--from-runs", action="store_true", help="Plot the results of local runs")
+    args = parser.parse_args()
+
+    if args.stage in ("simulations", "figures"):
+        for number in args.sim or range(1, 6):
+            folder = ROOT / "Simulations" / f"Simulation {number}"
+            script = folder / f"simulation_{number}.py"
+            if args.stage == "simulations":
+                invoke(script, "--workers", str(args.workers))
+            else:
+                source = study_output(folder) if args.from_runs else folder / "outputs"
+                invoke(script, "--figure-only", str(source))
+                collect_figure(folder)
+
+    if args.stage in ("applications", "data") or (args.stage == "figures" and not args.sim):
+        for dataset in ("Housing", "NHANES"):
+            folder = ROOT / "Experiments" / dataset
+            script = folder / "run.py"
+            if args.stage == "figures":
+                invoke(script, "figure", *(["--from-runs"] if args.from_runs else []))
+                collect_figure(folder)
+            else:
+                invoke(script, "all" if args.stage == "applications" else "data")
 
 
 if __name__ == "__main__":
