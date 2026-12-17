@@ -91,7 +91,7 @@ The same commands work for Simulations 2–5 with the corresponding script and d
 
 ## Running the experiments
 
-Before preparing the data, follow the setup instructions for [Housing](Experiments/Housing/README.md#requirements) or [NHANES](Experiments/NHANES/README.md#run-the-experiment). Run the commands below from the corresponding experiment folder in the same PowerShell session.
+Before preparing the data, follow the setup instructions for [Housing](Experiments/Housing/README.md#requirements) or [NHANES](Experiments/NHANES/README.md#requirements). Run the commands below from the corresponding experiment folder in the same PowerShell session.
 
 The repository excludes raw data and archived run logs. Setting `DOWNSTREAM_VERIFY` to `0` skips comparisons with those logs.
 
@@ -99,34 +99,11 @@ The repository excludes raw data and archived run logs. Setting `DOWNSTREAM_VERI
 
 The [California Housing loader](Experiments/Housing/data/download/download.py) uses scikit-learn to download the California Housing dataset into `data/download/logs/` the first time you run the preprocessing step.
 
-The **NHANES** experiment uses 42 public-use XPT files from the six 2007–2018 survey cycles. Place these files in `data/nhanes/` or use the included [download helper](Experiments/NHANES/code/kernels/Simulations/nhanes_design/audit_available_cohort.py) to fetch them from the CDC.
-
-<details>
-<summary>Download the 42 files from the CDC</summary>
-
-Run this command in PowerShell from `Experiments/NHANES/`. It reuses any files already in `data/nhanes/`.
-
-```powershell
-@'
-import sys
-from pathlib import Path
-
-sys.path.insert(0, "code/kernels")
-from Simulations.nhanes_design import audit_available_cohort as nhanes
-
-nhanes.RAW = Path("data/nhanes")
-nhanes.RAW.mkdir(parents=True, exist_ok=True)
-for year, suffix in nhanes.CYCLES:
-    for component in nhanes.COMPONENTS:
-        nhanes.fetch((year, suffix, component))
-'@ | python
-```
-
-</details>
+The [NHANES download script](Experiments/NHANES/data/download/download.py) fetches 42 public-use XPT files from the CDC for the six 2007–2018 cycles. It reuses files in `data/download/logs/`. Run `python run.py download` in `Experiments/NHANES/` to download them separately, or let the data step below fetch them.
 
 ### Prepare the data and fit the models
 
-In either experiment folder, run the following commands to preprocess the data, construct the samples, and fit the models. Housing saves the paper outputs in [`outputs/`](Experiments/Housing/outputs/). NHANES saves its outputs in `build/`.
+In either experiment folder, run the following commands to preprocess the data, construct the samples, and fit the models. Each study saves the paper results in its own outputs folder ([Housing](Experiments/Housing/outputs/) and [NHANES](Experiments/NHANES/outputs/)).
 
 ```powershell
 python run.py data

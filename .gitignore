@@ -7,7 +7,7 @@ __pycache__/
 
 # Raw datasets
 /Experiments/Housing/data/california/
-/Experiments/NHANES/data/
+/Experiments/NHANES/data/nhanes/
 *.xpt
 *.pkz
 
@@ -15,7 +15,10 @@ __pycache__/
 [Ll]ogs/
 *.log
 
-# Keep Housing log folders visible without publishing their contents.
+# Keep experiment log folders visible without publishing their contents.
 !/Experiments/Housing/**/logs/
 /Experiments/Housing/**/logs/*
 !/Experiments/Housing/**/logs/.gitkeep
+!/Experiments/NHANES/**/logs/
+/Experiments/NHANES/**/logs/*
+!/Experiments/NHANES/**/logs/.gitkeep

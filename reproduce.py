@@ -13,7 +13,7 @@ BUILD = Path(os.environ.get("DOWNSTREAM_BUILD", ROOT / "build")).resolve()
 def study_output(folder):
     if "DOWNSTREAM_BUILD" in os.environ:
         return BUILD / folder.relative_to(ROOT)
-    if folder.name == "Housing":
+    if folder.parent.name == "Experiments":
         return folder
     return folder / ("outputs" if folder.parent.name == "Simulations" else "build")
 
@@ -26,7 +26,7 @@ def invoke(script, *args):
 
 def collect_figure(folder):
     output = study_output(folder)
-    if folder.name == "Housing":
+    if folder.parent.name == "Experiments":
         output = output / "outputs"
     figure, = output.glob("*.pdf")
     dest = BUILD / "figures"
