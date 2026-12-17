@@ -1,4 +1,6 @@
 # California Housing
+In this study, we estimate the association between median income and median house value, adjusting for latitude, longitude and median house age under synthetic data. The study contains the following files/folders:
+
 
 ```text
 Housing/
@@ -9,7 +11,7 @@ Housing/
 └── run.py      Runs the experiment or any individual step.
 ```
 
-We estimate the association between median income and median house value, adjusting for latitude, longitude and median house age.
+
 
 ## Run the experiment
 
