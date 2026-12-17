@@ -45,11 +45,11 @@ The paper provides five main results:
 4. **Remedy 2 — Calibration.** Adjusting the synthetic data using a coefficient estimate obtained from the real data can preserve downstream accuracy.
 5. **Remedy 3 — Constrained regression.** Under additional smoothness assumptions, restricting the downstream estimation method can preserve downstream accuracy.
 
-We examine each of these results in a simulation study. We further examine the three remedies in two real-data experiments using California Housing and NHANES. Each simulation/experiment has its own self-contained folder.
+
 
 ## Organization
 
-The repository is organized to have one folder per study, containing all materials needed for that study.
+We examine each of these results in a simulation study. We further examine the three remedies in two real-data experiments using California Housing and NHANES. Each simulation/experiment has its own self-contained folder. The repository is organized to have one folder per study, containing all materials needed for that study.
 
 | Study | Contents |
 | --- | --- |
