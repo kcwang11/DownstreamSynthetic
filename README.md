@@ -47,23 +47,27 @@ The paper provides five main results:
 
 We examine each of these results in a simulation study. We further examine the three remedies in two real-data experiments using California Housing and NHANES. Each simulation/experiment has its own self-contained folder.
 
+
+
+## Orgainization
+The repository is organized to have one folder per study, containing all materials needed for that study.
+
+| Study | Contents |
+| --- | --- |
+| [Simulation 1](<Simulations/Simulation 1/>) | **Distributional accuracy is insufficient.** |
+| [Simulation 2](<Simulations/Simulation 2/>) | **Sufficient conditions.** |
+| [Simulation 3](<Simulations/Simulation 3/>) | **Remedy 1 — Conditional generation.** |
+| [Simulation 4](<Simulations/Simulation 4/>) | **Remedy 2 — Calibration.** |
+| [Simulation 5](<Simulations/Simulation 5/>) | **Remedy 3 — Constrained regression.** |
+| [Housing](Experiments/Housing/README.md) | Median house value and income, with 90 reporting replications |
+| [NHANES](Experiments/NHANES/README.md) | HDL cholesterol and systolic blood pressure, with 180 outcome-specific reporting replications |
+
+
 Each simulation may be run independently from the Python script in its folder. Its `outputs/` folder contains the numerical results (CSV) and figure (PDF) used in the paper.
 
 The two experiments use public data from California Housing and NHANES. Each experiment folder contains the code to prepare the data, fit the joint and conditional generative models, and run the downstream regressions. The [Housing](Experiments/Housing/README.md) and [NHANES](Experiments/NHANES/README.md) guides link to the fitting and tuning scripts for each method.
 
 The optional [`reproduce.py`](reproduce.py) script runs multiple studies from the repository root. Use `python reproduce.py simulations` to run all five simulations, or add `--sim 1 3` to run only Simulations 1 and 3. After completing the [experiment setup](#running-the-experiments), use `python reproduce.py data` to prepare both datasets and `python reproduce.py applications` to run both experiments. The `figures` command redraws figures from saved results and collects the PDFs in `build/figures/`.
-
-## Study folders
-
-| Study | Contents |
-| --- | --- |
-| [Simulation 1](<Simulations/Simulation 1/simulation_1.py>) | Failure of coefficient recovery despite convergence in Wasserstein distance |
-| [Simulation 2](<Simulations/Simulation 2/simulation_2.py>) | Coefficient error and conditional-mean smoothness |
-| [Simulation 3](<Simulations/Simulation 3/simulation_3.py>) | Conditional generation |
-| [Simulation 4](<Simulations/Simulation 4/simulation_4.py>) | Calibration |
-| [Simulation 5](<Simulations/Simulation 5/simulation_5.py>) | Constrained regression |
-| [Housing](Experiments/Housing/README.md) | Median house value and income, with 90 reporting replications |
-| [NHANES](Experiments/NHANES/README.md) | HDL cholesterol and systolic blood pressure, with 180 outcome-specific reporting replications |
 
 ## Running the simulations
 
