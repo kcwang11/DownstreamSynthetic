@@ -10,15 +10,13 @@ The optional [`reproduce.py`](reproduce.py) script runs multiple studies from th
 
 ## Study folders
 
-The five simulations illustrate the paper’s five main theorems in order.
-
 | Study | Contents |
 | --- | --- |
-| [Simulation 1](<Simulations/Simulation 1/simulation_1.py>) | Synthetic data can closely resemble the real data and still give the wrong coefficient. |
-| [Simulation 2](<Simulations/Simulation 2/simulation_2.py>) | When relationships are smooth, a closer distributional match can mean a more accurate coefficient. |
-| [Simulation 3](<Simulations/Simulation 3/simulation_3.py>) | **Conditional generation** can preserve the coefficient by capturing how the outcome depends on the other variables. |
-| [Simulation 4](<Simulations/Simulation 4/simulation_4.py>) | **Calibration** adjusts synthetic outcomes to bring the coefficient closer to the real-data estimate. |
-| [Simulation 5](<Simulations/Simulation 5/simulation_5.py>) | **Constrained regression** can recover the coefficient by ignoring artificial patterns in the synthetic data. |
+| [Simulation 1](<Simulations/Simulation 1/simulation_1.py>) | Failure of coefficient recovery despite convergence in Wasserstein distance |
+| [Simulation 2](<Simulations/Simulation 2/simulation_2.py>) | Coefficient error and conditional-mean smoothness |
+| [Simulation 3](<Simulations/Simulation 3/simulation_3.py>) | Conditional generation |
+| [Simulation 4](<Simulations/Simulation 4/simulation_4.py>) | Calibration |
+| [Simulation 5](<Simulations/Simulation 5/simulation_5.py>) | Constrained regression |
 | [Housing](Experiments/Housing/README.md) | Median house value and income, with 90 reporting replications |
 | [NHANES](Experiments/NHANES/README.md) | HDL cholesterol and systolic blood pressure, with 180 outcome-specific reporting replications |
 
