@@ -15,7 +15,7 @@ NHANES/
 
 ### Requirements
 
-You’ll need Python 3.12 and, for the full experiment, an NVIDIA GPU with a CUDA 12.8-compatible driver. The original study used Python 3.12.3 for CPU work and 3.12.15 for GPU work.
+You’ll need Python 3.12 and, for the full experiment, an NVIDIA GPU with a CUDA 12.8-compatible driver.
 
 Open PowerShell in `Experiments/NHANES/`. Complete steps 1 and 2 once. For each subsequent run, start at step 3.
 
@@ -53,7 +53,7 @@ py -3.12 -m venv .venv-gpu
 
 ### 3. Run all 180 replications
 
-The full run replaces the four files in [`outputs/`](#outputs).
+The full run replaces the files in [`outputs/`](#outputs).
 
 ```powershell
 .\.venv-cpu\Scripts\Activate.ps1
@@ -61,7 +61,7 @@ $env:DOWNSTREAM_GPU_PYTHON = "$PWD\.venv-gpu\Scripts\python.exe"
 python run.py all
 ```
 
-The script prepares the data automatically and uses the saved settings. No separate tuning step is required.
+The script prepares the data and fits the models using the saved settings.
 
 ### 4. View the results
 
@@ -102,7 +102,7 @@ data/
     └── splits.json.gz
 ```
 
-[`prepare.py`](data/prepare.py) downloads 42 public-use XPT files from the CDC for the six 2007–2018 survey cycles. It combines the survey components, constructs the 16,412-person cohort and creates the samples using the saved row indices.
+[`prepare.py`](data/prepare.py) downloads the 2007–2018 NHANES data from the CDC, builds the 16,412-person cohort and creates the samples using the saved row indices.
 
 `splits/local/` holds the downloaded files and prepared samples. The script reuses existing downloads.
 
@@ -140,7 +140,7 @@ code/
 └── settings.json
 ```
 
-Each script saves its intermediate results and training logs in the accompanying `logs/` folder.
+Each script writes intermediate results to its own `logs/` folder.
 
 - [`settings.json`](code/settings.json) stores fitting parameters, random seeds, search grids and expected diagnostic values.
 - `parameter_selection/` contains the scripts for tuning each model.
@@ -152,14 +152,14 @@ In `fit_settings.groups`, each key identifies an outcome and training size. For 
 
 | Model or search | What the file does | What you can change |
 | --- | --- | --- |
-| Joint | [`joint.py`](code/generative_models/final_run/joint/joint.py) fits the joint diffusion model that generates data for the baseline and Remedies 2 and 3. | Network width and learning rate in each group’s `joint.config` in [`settings.json`](code/settings.json). |
+| Joint | [`joint.py`](code/generative_models/final_run/joint/joint.py) fits the joint diffusion model and generates the joint synthetic sample. | Network width and learning rate in each group’s `joint.config` in [`settings.json`](code/settings.json). |
 | Conditional (Remedy 1) | [`conditional.py`](code/generative_models/final_run/conditional/conditional.py) generates BMI, waist circumference and the outcome conditional on the survey covariates. | For each outcome and training size, edit `means` and `conditional` under `fit_settings.groups` in [`settings.json`](code/settings.json). |
 | `joint_search` | [`select_joint.py`](code/generative_models/parameter_selection/joint/select_joint.py) compares joint diffusion models. | Model candidates and checkpoints in `joint_grid`, `joint_candidates` and `joint_checkpoints` in [`settings.json`](code/settings.json). |
 | `boosting` | [`select_means.py`](code/generative_models/parameter_selection/conditional/means/select_means.py) tunes the boosted trees that estimate conditional means. | Learning rates and tree sizes under `boosting_grid` in [`settings.json`](code/settings.json). |
 | `diffusion` | [`select_diffusion.py`](code/generative_models/parameter_selection/conditional/diffusion/select_diffusion.py) tunes the diffusion models for covariates and residuals. | Dropout rates, weight decay and training checkpoints in `size_grid()`. |
 | `pilot` | [`select_pilot.py`](code/generative_models/parameter_selection/conditional/pilot/select_pilot.py) compares conditional generators for both outcomes using replications 0 and 1, which also appear in the reported results. | Pilot configurations in `nhanes_pilot_settings` in [`settings.json`](code/settings.json) and training checkpoints in `UPDATES`. |
 
-[`diagnostics.py`](code/generative_models/final_run/diagnostics/diagnostics.py) evaluates both generators using training and test losses, Wasserstein distances and copying checks. It includes the copying test from [Meehan et al.](https://github.com/casey-meehan/data-copying) and its license.
+[`diagnostics.py`](code/generative_models/final_run/diagnostics/diagnostics.py) evaluates both generators. It includes the copying test from [Meehan et al.](https://github.com/casey-meehan/data-copying) and its license.
 
 ### Regressions
 

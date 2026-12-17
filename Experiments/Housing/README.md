@@ -17,7 +17,7 @@ Housing/
 
 ### Requirements
 
-You’ll need Python 3.12 and, for the full experiment, an NVIDIA GPU with a CUDA 12.8-compatible driver. The original study used Python 3.12.3 for CPU work and 3.12.15 for GPU work.
+You’ll need Python 3.12 and, for the full experiment, an NVIDIA GPU with a CUDA 12.8-compatible driver.
 
 Open PowerShell in `Experiments/Housing/`. Complete steps 1 and 2 once. For each subsequent run, start at step 3.
 
@@ -55,7 +55,7 @@ py -3.12 -m venv .venv-gpu
 
 ### 3. Run all 90 replications
 
-The full run replaces the four files in [`outputs/`](#outputs).
+The full run replaces the files in [`outputs/`](#outputs).
 
 ```powershell
 .\.venv-cpu\Scripts\Activate.ps1
@@ -63,7 +63,7 @@ $env:DOWNSTREAM_GPU_PYTHON = "$PWD\.venv-gpu\Scripts\python.exe"
 python run.py all
 ```
 
-The script prepares the data automatically and uses the saved settings. No separate tuning step is required.
+The script prepares the data and fits the models using the saved settings.
 
 ### 4. View the results
 
@@ -142,7 +142,7 @@ code/
 └── settings.json
 ```
 
-Each script saves its intermediate results and training logs in the accompanying `logs/` folder.
+Each script writes intermediate results to its own `logs/` folder.
 
 - [`settings.json`](code/settings.json) stores fitting parameters, random seeds, search grids and expected diagnostic values.
 - `parameter_selection/` contains the scripts for tuning each model.
@@ -152,13 +152,13 @@ Each script saves its intermediate results and training logs in the accompanying
 
 | Model or search | What the file does | What you can change |
 | --- | --- | --- |
-| Joint | [`joint.py`](code/generative_models/final_run/joint/joint.py) fits the joint diffusion model that generates data for the baseline and Remedies 2 and 3. | Network width (`HIDDEN_WIDTH`) and training length (`PUBLICATION_ADAM_UPDATES`). |
+| Joint | [`joint.py`](code/generative_models/final_run/joint/joint.py) fits the joint diffusion model and generates the joint synthetic sample. | Network width (`HIDDEN_WIDTH`) and training length (`PUBLICATION_ADAM_UPDATES`). |
 | Conditional (Remedy 1) | [`conditional.py`](code/generative_models/final_run/conditional/conditional.py) generates income and house value conditional on location and house age. | For each training size, edit `means` and `conditional` under `fit_settings.groups` in [`settings.json`](code/settings.json). |
 | `joint_search` | [`select_joint.py`](code/generative_models/parameter_selection/joint/select_joint.py) compares joint diffusion models. | The widths and training lengths to try in `CANDIDATES`. |
 | `boosting` | [`select_means.py`](code/generative_models/parameter_selection/conditional/means/select_means.py) tunes the boosted trees that estimate conditional means. | Learning rates and tree sizes under `boosting_grid` in [`settings.json`](code/settings.json). |
 | `diffusion` | [`select_diffusion.py`](code/generative_models/parameter_selection/conditional/diffusion/select_diffusion.py) tunes the diffusion models for covariates and residuals. | Dropout rates, weight decay and training checkpoints in `size_grid()`. |
 
-[`diagnostics.py`](code/generative_models/final_run/diagnostics/diagnostics.py) evaluates both generators using training and test losses, Wasserstein distances and copying checks. It includes the copying test from [Meehan et al.](https://github.com/casey-meehan/data-copying) and its license.
+[`diagnostics.py`](code/generative_models/final_run/diagnostics/diagnostics.py) evaluates both generators. It includes the copying test from [Meehan et al.](https://github.com/casey-meehan/data-copying) and its license.
 
 ### Regressions
 
