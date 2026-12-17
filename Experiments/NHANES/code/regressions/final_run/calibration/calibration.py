@@ -14,7 +14,7 @@ if __name__ == "__main__":
     raise SystemExit
 
 
-from regressions.run.baseline.baseline import coefficient
+from regressions.final_run.baseline.baseline import coefficient
 from run import write
 
 

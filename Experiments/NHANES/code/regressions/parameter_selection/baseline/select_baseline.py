@@ -17,7 +17,7 @@ import json
 import time
 
 import numpy as np
-from regressions.run.baseline.baseline import mean_fit
+from regressions.final_run.baseline.baseline import mean_fit
 from run import VERIFY, archive, development, logs, read, settings, write
 from run import ncseed as seed
 

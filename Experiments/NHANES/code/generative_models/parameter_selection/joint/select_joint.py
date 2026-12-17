@@ -24,24 +24,24 @@ from itertools import product
 import joblib
 import numpy as np
 import torch
-from data.preprocess.preprocess import values
-from generative_models.run.diagnostics.diagnostics import (
+from data.prepare import values
+from generative_models.final_run.diagnostics.diagnostics import (
     exact_w1,
     partition,
     reference_score,
 )
-from generative_models.run.joint.joint import (
+from generative_models.final_run.joint.joint import (
     energy_score,
     epsilon_losses,
     fit_checkpoints,
     fit_ddpm,
     seed,
 )
-from run import VERIFY, archive, logs, ncseed, read, settings, write
+from run import LOCAL_DATA, VERIFY, archive, logs, ncseed, read, settings, write
 from run import development as construction_split
 from threadpoolctl import threadpool_limits
 
-DATA = logs("preprocess")
+DATA = LOCAL_DATA
 RESULTS = logs("joint_search")
 RUN = RESULTS / "nhanes_joint"
 DDPMS = settings("joint_grid")

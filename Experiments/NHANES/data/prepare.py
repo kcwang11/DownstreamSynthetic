@@ -1,29 +1,65 @@
-"""Harmonize the NHANES cohort and construct development and reporting samples."""
+"""Download NHANES components, harmonize the cohort and prepare the study samples."""
 
 from __future__ import annotations
-
-import sys
-from pathlib import Path
-
-if __name__ == "__main__":
-    sys.dont_write_bytecode = True
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from run import component
-
-    component("preprocess")
-    raise SystemExit
 
 import gzip
 import hashlib
 import json
+import sys
+import time
+import urllib.request
 from pathlib import Path
+
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from run import component
+
+    component("data")
+    raise SystemExit
 
 import numpy as np
 import pandas as pd
-from data.download.download import COMPONENTS, CYCLES, download
-from run import SPLITS, VERIFY, archive, logs, ncseed, read
 
-ROOT = logs("preprocess")
+from run import LOCAL_DATA, SPLITS, VERIFY, ncseed, read
+
+ROOT = LOCAL_DATA
+ROOT.mkdir(parents=True, exist_ok=True)
+
+CYCLES = list(zip(range(2007, 2018, 2), "EFGHIJ"))
+COMPONENTS = ["DEMO", "BMX", "BPX", "HDL", "SMQ", "ALQ", "PAQ"]
+
+
+def fetch(task):
+    year, suffix, component = task
+    name = f"{component}_{suffix}"
+    url = f"https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/{year}/DataFiles/{name}.xpt"
+    path = ROOT / f"{name}.xpt"
+    if path.exists():
+        with path.open("rb") as stream:
+            if stream.read(13) != b"HEADER RECORD":
+                raise ValueError(f"Not XPORT: {path}")
+    else:
+        for attempt in range(3):
+            try:
+                payload = urllib.request.urlopen(url, timeout=45).read()
+                if not payload.startswith(b"HEADER RECORD"):
+                    raise ValueError(f"Not XPORT: {name}")
+                path.write_bytes(payload)
+                break
+            except Exception:
+                if attempt == 2:
+                    raise
+                time.sleep(1 + attempt)
+
+    return path
+
+
+def download():
+    for year, suffix in CYCLES:
+        for name in COMPONENTS:
+            fetch((year, suffix, name))
+    return ROOT
 
 
 def harmonize(d, year):
@@ -252,14 +288,14 @@ def digest(x):
 def raw_data():
     build()
     cohort = np.load(ROOT / "cohort.npz")
-    cohort_hashes = read(archive("preprocess") / "cohort_arrays.json") if VERIFY else {}
+    cohort_hashes = read(SPLITS / "local/archive" / "cohort_arrays.json") if VERIFY else {}
     for key, expected in cohort_hashes.items():
         if digest(cohort[key]) != expected:
             raise ValueError(f"Different NHANES cohort array: {key}")
     inputs = {g: values(cohort, np.arange(len(cohort["x"])), g - 1) for g in (1, 2)}
     holdouts = compressed("nhanes_holdouts.json.gz")
     splits = compressed("splits.json.gz")
-    hashes = read(archive("preprocess") / "array_hashes.json") if VERIFY else {}
+    hashes = read(SPLITS / "local/archive" / "array_hashes.json") if VERIFY else {}
 
     def save(name, **arrays):
         for column, array in arrays.items():

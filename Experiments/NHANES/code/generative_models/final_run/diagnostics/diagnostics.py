@@ -20,7 +20,7 @@ import warnings
 import zipfile
 
 import numpy as np
-from run import SPLITS, case_key, data_file, logs, read, write
+from run import LOCAL_DATA, SPLITS, case_key, data_file, logs, read, write
 from scipy.spatial import cKDTree
 from scipy.stats import mannwhitneyu, norm
 from sklearn.cluster import KMeans
@@ -315,7 +315,7 @@ def physical(values, dataset, outcome):
     Categories are copied without rounding, thresholding, or decoding.
     """
     result = np.array(values, dtype=float, copy=True)
-    scaling = json.loads((logs("preprocess") / "cohort_manifest.json").read_text())["scaling"]
+    scaling = json.loads((LOCAL_DATA / "cohort_manifest.json").read_text())["scaling"]
     loc, scale = np.array(scaling["xy_location"]), np.array(scaling["xy_scale"])
     which = [0, 1, 2 if outcome == "hdl" else 3]
     result[:, :3] = result[:, :3] * scale[which] + loc[which]

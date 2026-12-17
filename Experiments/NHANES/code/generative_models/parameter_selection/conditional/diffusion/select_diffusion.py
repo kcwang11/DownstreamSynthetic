@@ -7,7 +7,7 @@ from pathlib import Path
 
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
-    sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[5]))
     from run import component
 
     component("diffusion")
@@ -16,14 +16,14 @@ if __name__ == "__main__":
 import subprocess
 
 import numpy as np
-from generative_models.parameter_selection.conditional_means.select_means import (
+from generative_models.parameter_selection.conditional.means.select_means import (
     boosting,
 )
-from generative_models.run.conditional.conditional import fit_diffusion, fit_means
-from run import ROOT, VERIFY, archived, logs, read, seed, settings, write
+from generative_models.final_run.conditional.conditional import fit_diffusion, fit_means
+from run import LOCAL_DATA, ROOT, VERIFY, archived, logs, read, seed, settings, write
 
 WORK = logs("diffusion")
-BUILD = logs("preprocess")
+BUILD = LOCAL_DATA
 
 
 def sample(group, n, split):
@@ -155,7 +155,7 @@ def prepare_responses(g, n, s, zc):
 
 
 def controls(g, n, s):
-    from generative_models.run.diagnostics import diagnostics as copying
+    from generative_models.final_run.diagnostics import diagnostics as copying
 
     dataset, outcome = "nhanes", "hdl" if g == 1 else "sbp"
     train, valid, ref = sample(g, n, s)

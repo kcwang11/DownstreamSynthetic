@@ -20,8 +20,9 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
-from data.preprocess.preprocess import values
+from data.prepare import values
 from run import (
+    LOCAL_DATA,
     SPLITS,
     VERIFY,
     archive,
@@ -233,7 +234,7 @@ def fit_checkpoints(train, config, random_seed, checkpoints, callback=None):
     betas = torch.linspace(1e-4, 0.02, 200)
     bars = torch.cumprod(1 - betas, 0)
     rng = torch.Generator().manual_seed(random_seed)
-    groups = json.loads((logs("preprocess") / "cohort_manifest.json").read_text())[
+    groups = json.loads((LOCAL_DATA / "cohort_manifest.json").read_text())[
         "categorical_z_groups"
     ]
     # Dropout has its own deterministic global stream, isolated from callers.
@@ -271,9 +272,10 @@ def fit_case(g, n, r):
     spec = settings("fit_seeds")[key]
     m = 20 * n
     train = np.load(data_file(g, n, r))["train"]
-    data = logs("preprocess")
+    data = LOCAL_DATA
     groups = read(data / "cohort_manifest.json")["categorical_z_groups"]
     model_seed = ncseed(302, r, n, g - 1, 0)
+    # The reported fits used 40,000 updates at n=500 and 2,000, and 20,000 at n=8,000.
     if n < 8000:
         choice = config["joint"]
         joint = fit_checkpoints(train, choice["config"], model_seed, [choice["updates"]])

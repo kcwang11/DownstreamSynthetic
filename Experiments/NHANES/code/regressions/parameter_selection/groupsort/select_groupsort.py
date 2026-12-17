@@ -19,8 +19,8 @@ import time
 
 import numpy as np
 import torch
-from regressions.run.groupsort.groupsort import fit as final_fit
-from regressions.run.groupsort.groupsort import predict as final_predict
+from regressions.final_run.groupsort.groupsort import fit as final_fit
+from regressions.final_run.groupsort.groupsort import predict as final_predict
 from run import (
     VERIFY,
     archived,

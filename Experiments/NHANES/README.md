@@ -1,99 +1,200 @@
 # NHANES
 
+We use synthetic data to estimate the associations of BMI and waist circumference with two outcomes, HDL cholesterol (group 1) and systolic blood pressure (group 2).
+
 ```text
 NHANES/
-├── code/          Code for running the parameter selection, model fitting, synthetic data generation, regression, and diagnostics.
-│   ├── generative_models/
-│   ├── regressions/
-│   └── settings.json  Model settings, search grids, random seeds and device choices.
-├── data/          Download and preprocessing scripts, plus saved sample splits.
-├── outputs/       Paper figure, estimates for each replication and diagnostic tables.
-├── README.md      Setup instructions and links to each method.
-└── run.py         Helper script to run components of the study from this folder.
+├── code/       Generative models, regressions and their settings.
+├── data/       One preparation script and the saved sample splits.
+├── outputs/    The paper figure and three CSV files with the results.
+├── README.md   This guide.
+└── run.py      Runs the experiment or any individual step.
 ```
 
-We estimate the associations of BMI and waist circumference with two outcomes, HDL cholesterol (group 1) and systolic blood pressure (group 2). Each outcome has 30 replications at each of three training sizes (500, 2,000 and 8,000), for 180 replications in total. The synthetic sample size is 20 times the training size.
+## Run the experiment
 
-## Results
+### Requirements
 
-| File | Contents |
-| --- | --- |
-| [Figure](outputs/nhanes_remedy_mse.pdf) | Coefficient error and held-out Wasserstein distance. |
-| [Coefficients](outputs/coefficients.csv) | One row per replication. The `beta_real_bmi` and `beta_real_waist` columns give the real training estimates. The next five pairs give the synthetic estimates under no remedy, Remedy 1, Remedy 2 and the two versions of Remedy 3 (spline and neural network). The last column gives the joint generator’s held-out distance. |
-| [Figure data](outputs/figure_data.csv) | Means, standard errors and 95% intervals for the 36 plotted points. |
-| [Appendix diagnostics](outputs/appendix_diagnostics.csv) | Training and test losses, Wasserstein distances and copying diagnostics by generator, outcome and sample size. |
+You’ll need Python 3.12 and, for the full experiment, an NVIDIA GPU with a CUDA 12.8-compatible driver. The original study used Python 3.12.3 for CPU work and 3.12.15 for GPU work.
 
-The coefficient error is the squared difference from the real training estimate, averaged over the two coefficients and then over replications. To redraw the figure from the included coefficients, install the [CPU dependencies](#cpu-environment) and run `python run.py figure`.
+Open PowerShell in `Experiments/NHANES/`. Complete steps 1 and 2 once. For each subsequent run, start at step 3.
 
-## Requirements
-
-Run these commands in PowerShell from `Experiments/NHANES/`. The study can use separate Python environments for CPU and GPU work.
-
-### CPU environment
-
-Use Python 3.12.3 for data preparation, regression and plotting. With the CPU environment active, run
+### 1. Set up the CPU environment
 
 ```powershell
-python -m pip install `
+py -3.12 -m venv .venv-cpu
+.\.venv-cpu\Scripts\python.exe -m pip install `
     numpy==1.26.4 scipy==1.12.0 joblib==1.4.2 matplotlib==3.10.0 `
     numba==0.65.0 threadpoolctl==3.5.0 POT==0.9.7.post1 torch==2.4.1 `
     scikit-learn==1.6.1 pandas==2.2.3 llvmlite==0.47.0 fonttools==4.55.3 `
     pillow==11.1.0 contourpy==1.3.1 kiwisolver==1.4.8 psutil==5.9.0
 ```
 
-### GPU environment
+<details>
+<summary>Optional shortcut for redrawing the figure without a GPU</summary>
 
-Refitting the models also requires a separate GPU environment. The study used Python 3.12.15 with CUDA 12.8. Replace the example path with your GPU environment’s Python executable.
+Run the following command to rebuild the PDF and `figure_data.csv` from the included [coefficient estimates](outputs/coefficients.csv). You can skip the remaining steps.
 
 ```powershell
-$env:DOWNSTREAM_GPU_PYTHON = 'C:\path\to\cuda-environment\python.exe'
-& $env:DOWNSTREAM_GPU_PYTHON -m pip install `
+.\.venv-cpu\Scripts\python.exe run.py figure
+```
+
+</details>
+
+### 2. Set up the GPU for model fitting
+
+```powershell
+py -3.12 -m venv .venv-gpu
+.\.venv-gpu\Scripts\python.exe -m pip install `
     --extra-index-url https://download.pytorch.org/whl/cu128 `
     torch==2.11.0+cu128 numpy==2.5.4 scipy==1.18.1 scikit-learn==1.9.1 `
     pandas==3.1.0 joblib==1.6.0 threadpoolctl==3.7.0
 ```
 
-Keep the CPU environment active and use the same PowerShell session for the full run. The runner uses `DOWNSTREAM_GPU_PYTHON` for GPU fits.
+### 3. Run all 180 replications
 
-## Data
-
-The [download script](data/download/download.py) fetches 42 public-use XPT files from the CDC for the six 2007–2018 survey cycles. It reuses files already in `data/download/logs/`. The [preprocessing script](data/preprocess/preprocess.py) combines the survey components, constructs the 16,412-person cohort and creates the development and reporting samples using the [saved row indices](data/splits/). Run `python run.py data` for both steps.
-
-## Code
-
-Each script has a neighboring `logs/` folder for its local files. These include downloaded data, intermediate samples, fitting records and parameter searches. Only the empty folder markers are included on GitHub.
-
-### Generative models
-
-| Model | Parameter selection | Run |
-| --- | --- | --- |
-| Joint diffusion model | [Architecture and training length](code/generative_models/parameter_selection/joint/select_joint.py) | [Joint generation](code/generative_models/run/joint/joint.py) |
-| Conditional generation (Remedy 1) | [Boosted means](code/generative_models/parameter_selection/conditional_means/select_means.py), [diffusion models](code/generative_models/parameter_selection/conditional_diffusion/select_diffusion.py) and [pilot comparisons](code/generative_models/parameter_selection/conditional_pilot/select_pilot.py) | [Conditional generation](code/generative_models/run/conditional/conditional.py) |
-
-The [diagnostics script](code/generative_models/run/diagnostics/diagnostics.py) measures generator fidelity and checks for copying. It includes the copying test from [Meehan et al.](https://github.com/casey-meehan/data-copying), with its license.
-
-### Regressions
-
-| Analysis | Parameter selection | Run |
-| --- | --- | --- |
-| Baseline and Remedy 1 | [Boosted regression settings](code/regressions/parameter_selection/baseline/select_baseline.py) | [Cross-fitted regression](code/regressions/run/baseline/baseline.py) |
-| Calibration (Remedy 2) | Uses the baseline settings and an independent pilot of the same size as the release | [Calibration](code/regressions/run/calibration/calibration.py) |
-| Constrained spline (Remedy 3) | [Spline search](code/regressions/parameter_selection/splines/select_splines.py) | [Splines](code/regressions/run/splines/splines.py) |
-| Constrained neural network (Remedy 3) | [Architecture, regularization and stopping](code/regressions/parameter_selection/groupsort/select_groupsort.py) | [GroupSort](code/regressions/run/groupsort/groupsort.py) |
-
-The baseline, calibration and both constrained regressions share the same joint synthetic sample. Remedy 1 uses its own conditional sample. The [summary script](code/regressions/run/summary/summary.py) collects the estimates and draws the figure.
-
-## Refit the study
-
-The [runner](run.py) uses the recorded seeds, device choices and settings in [`code/settings.json`](code/settings.json). After setting up [both environments](#requirements), run
+The full run replaces the four files in [`outputs/`](#outputs).
 
 ```powershell
-python run.py data
+.\.venv-cpu\Scripts\Activate.ps1
+$env:DOWNSTREAM_GPU_PYTHON = "$PWD\.venv-gpu\Scripts\python.exe"
 python run.py all
 ```
 
-A full run replaces the files in `outputs/`. To keep the published results intact, set `DOWNSTREAM_BUILD` to a separate output directory before running any commands. Use `python run.py case --group 1 --n 500 --rep 0` for one HDL replication. Use `--group 2` for systolic blood pressure. Add `--method calibrated` to limit the case to calibration. After running all cases individually, use `python run.py figure --from-runs` and `python run.py tables`.
+The script prepares the data automatically and uses the saved settings. No separate tuning step is required.
 
-The parameter searches are optional. For example, `python run.py tune boosting --group 1 --n 500` repeats the conditional-mean search. Other searches are `joint_search`, `diffusion`, `pilot`, `baseline_search`, `spline_search` and `groupsort_search`. Search outputs stay in the respective `logs/` folders.
+### 4. View the results
 
-The joint model used 40,000 updates for training sizes 500 and 2,000 and 20,000 updates for 8,000. The conditional pilot compares both outcomes at all three sizes. Its two replications per group informed the final choices and are included in the 30 reported replications.
+Open the [figure](outputs/nhanes_remedy_mse.pdf) or the [coefficient estimates for each replication](outputs/coefficients.csv).
+
+<details>
+<summary>Optional commands for individual steps</summary>
+
+To run a single step, use the first two lines of step 3, then choose a command below.
+
+| Task | Command |
+| --- | --- |
+| Download and prepare the data | `python run.py data` |
+| Run one HDL replication | `python run.py case --group 1 --n 500 --rep 0` |
+| Run only calibration for that replication | `python run.py case --group 1 --n 500 --rep 0 --method calibrated` |
+| Fit only the joint generator | `python run.py case --group 1 --n 500 --rep 0 --only joint` |
+| Repeat a parameter search | `python run.py tune boosting --group 1 --n 500` |
+| See all options | `python run.py --help` |
+
+Use `--group 1` for HDL cholesterol or `--group 2` for systolic blood pressure. Choose `--n` from `500`, `2000` or `8000` and `--rep` from `0` through `29`. The [regressions table](#regressions) lists the five `--method` names.
+
+Use `python run.py tune <search>` with a search name from the [Code](#code) tables below. Searches leave the saved settings unchanged. Run `python run.py tune pilot` without `--group` or `--n` to compare both outcomes at all three training sizes.
+
+Individual cases save their results in the corresponding `logs/` folders. If you ran all 180 cases separately, use `python run.py figure --from-runs` to collect the CSVs and draw the figure, then `python run.py tables` to check the diagnostic table.
+
+</details>
+
+## Data
+
+```text
+data/
+├── prepare.py
+└── splits/
+    ├── diagnostic_indices.zip
+    ├── nhanes_holdouts.json.gz
+    ├── nhanes_native_holdouts.json
+    ├── nhanes_pilot_indices.zip
+    └── splits.json.gz
+```
+
+[`prepare.py`](data/prepare.py) downloads 42 public-use XPT files from the CDC for the six 2007–2018 survey cycles. It combines the survey components, constructs the 16,412-person cohort and creates the samples using the saved row indices.
+
+`splits/local/` holds the downloaded files and prepared samples. The script reuses existing downloads.
+
+| File | Purpose |
+| --- | --- |
+| `diagnostic_indices.zip` | Row indices and partition seeds for the Wasserstein distance and copying checks. |
+| `nhanes_holdouts.json.gz` | Held-out row order for each outcome, training size and replication. |
+| `nhanes_native_holdouts.json` | Original held-out row order for the joint model’s test loss. |
+| `nhanes_pilot_indices.zip` | Row indices and partition seeds for the conditional pilot’s diagnostics. |
+| `splits.json.gz` | Row indices for development and the list of reporting replications. |
+
+## Code
+
+```text
+code/
+├── generative_models/
+│   ├── parameter_selection/
+│   │   ├── joint/
+│   │   └── conditional/
+│   └── final_run/
+│       ├── joint/
+│       ├── conditional/
+│       └── diagnostics/
+├── regressions/
+│   ├── parameter_selection/
+│   │   ├── baseline/
+│   │   ├── splines/
+│   │   └── groupsort/
+│   └── final_run/
+│       ├── baseline/
+│       ├── calibration/
+│       ├── splines/
+│       ├── groupsort/
+│       └── summary/
+└── settings.json
+```
+
+Each script saves its intermediate results and training logs in the accompanying `logs/` folder.
+
+- [`settings.json`](code/settings.json) stores fitting parameters, random seeds, search grids and expected diagnostic values.
+- `parameter_selection/` contains the scripts for tuning each model.
+- `final_run/` contains the scripts that produce the results reported in the paper.
+
+In `fit_settings.groups`, each key identifies an outcome and training size. For example, `g1_n500` is the HDL group with 500 training observations.
+
+### Generative models
+
+| Model or search | What the file does | What you can change |
+| --- | --- | --- |
+| Joint | [`joint.py`](code/generative_models/final_run/joint/joint.py) fits the joint diffusion model that generates data for the baseline and Remedies 2 and 3. | Network width and learning rate in each group’s `joint.config` in [`settings.json`](code/settings.json). |
+| Conditional (Remedy 1) | [`conditional.py`](code/generative_models/final_run/conditional/conditional.py) generates BMI, waist circumference and the outcome conditional on the survey covariates. | For each outcome and training size, edit `means` and `conditional` under `fit_settings.groups` in [`settings.json`](code/settings.json). |
+| `joint_search` | [`select_joint.py`](code/generative_models/parameter_selection/joint/select_joint.py) compares joint diffusion models. | Model candidates and checkpoints in `joint_grid`, `joint_candidates` and `joint_checkpoints` in [`settings.json`](code/settings.json). |
+| `boosting` | [`select_means.py`](code/generative_models/parameter_selection/conditional/means/select_means.py) tunes the boosted trees that estimate conditional means. | Learning rates and tree sizes under `boosting_grid` in [`settings.json`](code/settings.json). |
+| `diffusion` | [`select_diffusion.py`](code/generative_models/parameter_selection/conditional/diffusion/select_diffusion.py) tunes the diffusion models for covariates and residuals. | Dropout rates, weight decay and training checkpoints in `size_grid()`. |
+| `pilot` | [`select_pilot.py`](code/generative_models/parameter_selection/conditional/pilot/select_pilot.py) compares conditional generators for both outcomes using replications 0 and 1, which also appear in the reported results. | Pilot configurations in `nhanes_pilot_settings` in [`settings.json`](code/settings.json) and training checkpoints in `UPDATES`. |
+
+[`diagnostics.py`](code/generative_models/final_run/diagnostics/diagnostics.py) evaluates both generators using training and test losses, Wasserstein distances and copying checks. It includes the copying test from [Meehan et al.](https://github.com/casey-meehan/data-copying) and its license.
+
+### Regressions
+
+The baseline, calibration and both constrained regressions use the same joint synthetic sample. Remedy 1 uses the conditional sample. Each `--method` name prefixes a pair of columns ending in `_bmi` and `_waist` in [`coefficients.csv`](outputs/coefficients.csv).
+
+| Method or search | What the file does | What you can change |
+| --- | --- | --- |
+| `ordinary` (no remedy) | [`baseline.py`](code/regressions/final_run/baseline/baseline.py) estimates the BMI and waist coefficients on the real and joint synthetic samples using cross-fitting. | Boosting parameters in each group’s `nuisance` entry in [`settings.json`](code/settings.json) and the fold count in `oof_means()`. |
+| `conditional` (Remedy 1) | [`baseline.py`](code/regressions/final_run/baseline/baseline.py) applies the same estimator to the conditional sample. | Use the [conditional generator settings](#generative-models) to change the sample. The regression shares `nuisance` settings with `ordinary`. |
+| `calibrated` (Remedy 2) | [`calibration.py`](code/regressions/final_run/calibration/calibration.py) calibrates the joint sample before estimating the coefficient. | The adjustment to the synthetic outcome in `calibrated_coefficient()`. |
+| `constrained_spline` (Remedy 3) | [`splines.py`](code/regressions/final_run/splines/splines.py) fits constrained splines for BMI, waist circumference and the outcome. | The number of intervals and slope bounds in each group’s `spline` entry under `fit_settings.groups` in [`settings.json`](code/settings.json). |
+| `constrained_nn` (Remedy 3) | [`groupsort.py`](code/regressions/final_run/groupsort/groupsort.py) fits constrained GroupSort neural networks for BMI, waist circumference and the outcome. | Network width and depth under `fit_settings.groupsort` in [`settings.json`](code/settings.json). Edit `STOP_RULE` in the script for early stopping. |
+| `baseline_search` | [`select_baseline.py`](code/regressions/parameter_selection/baseline/select_baseline.py) compares boosted tree settings for the baseline regression. | The candidate tree settings in `baseline_grid` in [`settings.json`](code/settings.json). |
+| `spline_search` | [`select_splines.py`](code/regressions/parameter_selection/splines/select_splines.py) compares spline fits on held-out observations. | The interval counts and slope multipliers tested in `splines()`. |
+| `groupsort_search` | [`select_groupsort.py`](code/regressions/parameter_selection/groupsort/select_groupsort.py) tunes the GroupSort networks. | Candidate architectures and training settings under `groupsort_architecture_grid` and `groupsort_candidates_grid` in [`settings.json`](code/settings.json). |
+
+[`summary.py`](code/regressions/final_run/summary/summary.py) collects the replication estimates and diagnostics, draws the figure and checks the appendix table.
+
+## Outputs
+
+```text
+outputs/
+├── appendix_diagnostics.csv
+├── coefficients.csv
+├── figure_data.csv
+└── nhanes_remedy_mse.pdf
+```
+
+| File | Contents |
+| --- | --- |
+| [`appendix_diagnostics.csv`](outputs/appendix_diagnostics.csv) | Losses, Wasserstein distances and copying diagnostics by generator, outcome and training size. |
+| [`coefficients.csv`](outputs/coefficients.csv) | One row per replication with the real estimates (`beta_real_bmi`, `beta_real_waist`), five pairs of synthetic estimates and the joint generator’s held-out Wasserstein distance. |
+| [`figure_data.csv`](outputs/figure_data.csv) | Means, standard errors and 95% confidence intervals for each plotted point. |
+| [`nhanes_remedy_mse.pdf`](outputs/nhanes_remedy_mse.pdf) | The top row shows HDL cholesterol and the bottom row shows systolic blood pressure. The left panels compare coefficient error across methods. The right panels show the joint generator’s held-out Wasserstein distance. |
+
+Each outcome has 30 replications at each training size (500, 2,000 and 8,000). Each synthetic sample is 20 times the training size.
+
+The true coefficients are unknown. For each replication, we average the squared differences between the synthetic and real estimates for BMI and waist circumference. Each point in the left panels averages that error over 30 replications.

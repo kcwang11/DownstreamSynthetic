@@ -16,8 +16,8 @@ if __name__ == "__main__":
 from itertools import product
 
 import numpy as np
-from regressions.run.baseline.baseline import mean_fit
-from regressions.run.splines.splines import fit
+from regressions.final_run.baseline.baseline import mean_fit
+from regressions.final_run.splines.splines import fit
 from run import VERIFY, archive, development, logs, read, settings, write
 from run import ncseed as seed
 

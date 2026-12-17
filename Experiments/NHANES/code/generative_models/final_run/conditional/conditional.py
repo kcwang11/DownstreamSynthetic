@@ -19,7 +19,7 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
-from run import case_key, data_file, logs, read, run_gpu, seed, settings, write
+from run import LOCAL_DATA, case_key, data_file, logs, read, run_gpu, seed, settings, write
 from torch import nn
 
 
@@ -304,7 +304,7 @@ def generate(stage, g, n, r):
     torch.set_num_threads(1)
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.use_deterministic_algorithms(True)
-    groups = read(logs("preprocess") / "cohort_manifest.json")["categorical_z_groups"]
+    groups = read(LOCAL_DATA / "cohort_manifest.json")["categorical_z_groups"]
     if stage == "z":
         fit_diffusion(
             train[:, k:],

@@ -7,7 +7,7 @@ from pathlib import Path
 
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
-    sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[5]))
     from run import component
 
     component("pilot")
@@ -21,14 +21,15 @@ import zipfile
 import joblib
 import numpy as np
 import torch
-from generative_models.run.conditional.conditional import (
+from generative_models.final_run.conditional.conditional import (
     Diffusion,
     betas,
     fit_diffusion,
     fit_means,
 )
-from regressions.run.baseline.baseline import coefficient, oof_means
+from regressions.final_run.baseline.baseline import coefficient, oof_means
 from run import (
+    LOCAL_DATA,
     SPLITS,
     VERIFY,
     archived,
@@ -43,7 +44,7 @@ from run import (
 from run import settings as config_for
 
 WORK = logs("pilot")
-DATA = logs("preprocess")
+DATA = LOCAL_DATA
 CHOICES = WORK / "development_choices"
 REFERENCE = WORK / "diagnostic_design"
 RESIDUALS = WORK / "residuals"
@@ -390,7 +391,7 @@ def fit_candidates(case):
 
 
 def physical_values(values, outcome, z_only=False):
-    from generative_models.run.diagnostics.diagnostics import physical
+    from generative_models.final_run.diagnostics.diagnostics import physical
 
     if z_only:
         values = np.column_stack((np.zeros((len(values), 3)), values))
@@ -399,7 +400,7 @@ def physical_values(values, outcome, z_only=False):
 
 def diagnostics(case, train, test, other, q, release, anchor, z_only=False):
     import ot
-    from generative_models.run.diagnostics.diagnostics import (
+    from generative_models.final_run.diagnostics.diagnostics import (
         cost_matrix,
         exact_w1,
         interval_mask,

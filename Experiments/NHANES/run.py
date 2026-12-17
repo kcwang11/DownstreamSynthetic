@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SPLITS = ROOT / "data/splits"
 WORK = Path(os.environ.get("DOWNSTREAM_BUILD", ROOT)).resolve()
+LOCAL_DATA = WORK / "data/splits/local"
 RESULTS = WORK / "outputs"
 VERIFY = os.environ.get("DOWNSTREAM_VERIFY", "0") == "1"
 GPU = os.environ.get("DOWNSTREAM_GPU_PYTHON", sys.executable)
@@ -44,20 +45,19 @@ SEARCHES = (
     "groupsort_search",
 )
 SCRIPTS = {
-    "pilot": "code/generative_models/parameter_selection/conditional_pilot/select_pilot.py",
-    "download": "data/download/download.py",
-    "preprocess": "data/preprocess/preprocess.py",
-    "joint": "code/generative_models/run/joint/joint.py",
-    "conditional": "code/generative_models/run/conditional/conditional.py",
-    "diagnostics": "code/generative_models/run/diagnostics/diagnostics.py",
+    "pilot": "code/generative_models/parameter_selection/conditional/pilot/select_pilot.py",
+    "data": "data/prepare.py",
+    "joint": "code/generative_models/final_run/joint/joint.py",
+    "conditional": "code/generative_models/final_run/conditional/conditional.py",
+    "diagnostics": "code/generative_models/final_run/diagnostics/diagnostics.py",
     "joint_search": "code/generative_models/parameter_selection/joint/select_joint.py",
-    "boosting": "code/generative_models/parameter_selection/conditional_means/select_means.py",
-    "diffusion": "code/generative_models/parameter_selection/conditional_diffusion/select_diffusion.py",
-    "baseline": "code/regressions/run/baseline/baseline.py",
-    "calibration": "code/regressions/run/calibration/calibration.py",
-    "splines": "code/regressions/run/splines/splines.py",
-    "groupsort": "code/regressions/run/groupsort/groupsort.py",
-    "summary": "code/regressions/run/summary/summary.py",
+    "boosting": "code/generative_models/parameter_selection/conditional/means/select_means.py",
+    "diffusion": "code/generative_models/parameter_selection/conditional/diffusion/select_diffusion.py",
+    "baseline": "code/regressions/final_run/baseline/baseline.py",
+    "calibration": "code/regressions/final_run/calibration/calibration.py",
+    "splines": "code/regressions/final_run/splines/splines.py",
+    "groupsort": "code/regressions/final_run/groupsort/groupsort.py",
+    "summary": "code/regressions/final_run/summary/summary.py",
     "baseline_search": "code/regressions/parameter_selection/baseline/select_baseline.py",
     "spline_search": "code/regressions/parameter_selection/splines/select_splines.py",
     "groupsort_search": "code/regressions/parameter_selection/groupsort/select_groupsort.py",
@@ -113,18 +113,18 @@ def case_key(g, n, r):
 
 
 def data_file(g, n, r):
-    return logs("preprocess") / ("final_" + case_key(g, n, r) + ".npz")
+    return LOCAL_DATA / ("final_" + case_key(g, n, r) + ".npz")
 
 
 def prepare():
-    module("preprocess").raw_data()
+    module("data").raw_data()
 
 
 def development(g, split):
     """Partition the construction reserve for the baseline and constrained regressions."""
-    with np.load(logs("preprocess") / "cohort.npz") as cohort:
+    with np.load(LOCAL_DATA / "cohort.npz") as cohort:
         order = np.random.default_rng(ncseed(80, split)).permutation(cohort["construction"])
-        values = module("preprocess").values
+        values = module("data").values
         return values(cohort, order[:3000], g - 1), values(cohort, order[3000:], g - 1)
 
 
@@ -162,9 +162,9 @@ def worker(name, stage, *values):
 def tune(name, groups, sizes):
     """Reproduce searches separately. They never overwrite the paper settings."""
     if (
-        not (logs("preprocess") / "cohort.npz").exists()
+        not (LOCAL_DATA / "cohort.npz").exists()
         or any(
-            not (logs("preprocess") / f"dev_g{g}_n{n}_s{s}.npz").exists()
+            not (LOCAL_DATA / f"dev_g{g}_n{n}_s{s}.npz").exists()
             for g in groups
             for n in sizes
             for s in range(3)
@@ -317,7 +317,7 @@ def component(name):
     """Allow each leaf script to be run from any directory."""
     if name in SEARCHES:
         main(["tune", name, *sys.argv[1:]])
-    elif name in ("download", "preprocess"):
+    elif name == "data":
         main([name, *sys.argv[1:]])
     elif name == "summary":
         main(sys.argv[1:] or ["figure"])
@@ -436,7 +436,7 @@ def main(argv=None):
     groups = [args.group] if args.group else GROUPS
     sizes = [args.n] if args.n else SIZES
     if args.stage == "download":
-        module("download").download()
+        module("data").download()
     elif args.stage in ("data", "preprocess"):
         prepare()
     elif args.stage == "environment":

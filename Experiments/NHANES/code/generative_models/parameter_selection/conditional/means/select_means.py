@@ -7,7 +7,7 @@ from pathlib import Path
 
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
-    sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[5]))
     from run import component
 
     component("boosting")
@@ -15,7 +15,7 @@ if __name__ == "__main__":
 
 
 import numpy as np
-from run import VERIFY, archive, archived, logs, read, settings, write
+from run import LOCAL_DATA, VERIFY, archive, archived, logs, read, settings, write
 
 
 def boosting(g, n):
@@ -27,7 +27,7 @@ def boosting(g, n):
     scores = np.empty((len(grid), 3, k))
     for c, config in enumerate(grid):
         for split in range(3):
-            with np.load(logs("preprocess") / f"dev_{key}_s{split}.npz") as a:
+            with np.load(LOCAL_DATA / f"dev_{key}_s{split}.npz") as a:
                 train, valid = a["train"], a["valid"]
             seed = int(
                 np.random.SeedSequence([2026112247, 2026112249, 5, g, n, split]).generate_state(

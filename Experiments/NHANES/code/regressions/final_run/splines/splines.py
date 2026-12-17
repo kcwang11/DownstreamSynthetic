@@ -17,7 +17,7 @@ import itertools
 
 import numpy as np
 import torch
-from regressions.run.baseline.baseline import coefficient
+from regressions.final_run.baseline.baseline import coefficient
 from run import ncseed
 from scipy import sparse
 from scipy.sparse.linalg import factorized
