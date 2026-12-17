@@ -101,3 +101,26 @@ The script downloads and prepares the data, fits the models and replaces the CSV
 The [Housing script](Experiments/Housing/data/prepare.py) downloads California Housing through scikit-learn. The [NHANES script](Experiments/NHANES/data/prepare.py) downloads 42 public-use files from the CDC for the six 2007–2018 survey cycles. Raw data and prepared samples stay in each study’s `data/splits/local/` folder.
 
 To run both experiments from the repository root with the NHANES environments configured, use `python reproduce.py applications`. To prepare both datasets without fitting models, use `python reproduce.py data`.
+
+## Citation
+
+If you use this code, please cite [the paper](https://arxiv.org/abs/2612.23804).
+
+```bibtex
+@misc{wang2026semiparametric,
+  title         = {Semiparametric Regression with Synthetic Data: When Does Distributional Accuracy Suffice?},
+  author        = {Wang, Kevin and Zou, Fei and Zou, Baiming and Li, Didong},
+  year          = {2026},
+  eprint        = {2612.23804},
+  archivePrefix = {arXiv},
+  primaryClass  = {stat.ML},
+  doi           = {10.48550/arXiv.2612.23804},
+  url           = {https://arxiv.org/abs/2612.23804}
+}
+```
+
+GitHub’s **Cite this repository** button uses [CITATION.cff](CITATION.cff) to cite the paper.
+
+## License
+
+The original code is available under the [MIT License](LICENSE). The data copying test adapted from [Meehan et al.](https://github.com/casey-meehan/data-copying) retains its original MIT notice in the [Housing](Experiments/Housing/code/generative_models/final_run/diagnostics/diagnostics.py) and [NHANES](Experiments/NHANES/code/generative_models/final_run/diagnostics/diagnostics.py) scripts.
