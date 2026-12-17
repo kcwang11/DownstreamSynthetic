@@ -124,8 +124,6 @@ code/
 │   ├── parameter_selection/
 │   │   ├── joint/
 │   │   └── conditional/
-│   │       ├── means/
-│   │       └── diffusion/
 │   └── final_run/
 │       ├── joint/
 │       ├── conditional/
