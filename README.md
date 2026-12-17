@@ -119,8 +119,6 @@ If you use this code, please cite [the paper](https://arxiv.org/abs/2612.23804).
 }
 ```
 
-GitHub’s **Cite this repository** button uses [CITATION.cff](CITATION.cff) to cite the paper.
-
 ## License
 
 The original code is available under the [MIT License](LICENSE). The data copying test adapted from [Meehan et al.](https://github.com/casey-meehan/data-copying) retains its original MIT notice in the [Housing](Experiments/Housing/code/generative_models/final_run/diagnostics/diagnostics.py) and [NHANES](Experiments/NHANES/code/generative_models/final_run/diagnostics/diagnostics.py) scripts.
