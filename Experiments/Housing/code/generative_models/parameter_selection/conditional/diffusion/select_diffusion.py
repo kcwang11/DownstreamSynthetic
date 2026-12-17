@@ -7,7 +7,7 @@ from pathlib import Path
 
 if __name__ == "__main__":
     sys.dont_write_bytecode = True
-    sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[5]))
     from run import component
 
     component("diffusion")
@@ -16,7 +16,7 @@ if __name__ == "__main__":
 import subprocess
 
 import numpy as np
-from generative_models.parameter_selection.conditional_means.select_means import (
+from generative_models.parameter_selection.conditional.means.select_means import (
     boosting,
 )
 from generative_models.final_run import diagnostics

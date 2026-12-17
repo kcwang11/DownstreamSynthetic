@@ -121,11 +121,26 @@ data/
 ```text
 code/
 ├── generative_models/
-│   ├── parameter_selection/   joint/, conditional_means/, conditional_diffusion/
-│   └── final_run/             joint/, conditional/, diagnostics/
+│   ├── parameter_selection/
+│   │   ├── joint/
+│   │   └── conditional/
+│   │       ├── means/
+│   │       └── diffusion/
+│   └── final_run/
+│       ├── joint/
+│       ├── conditional/
+│       └── diagnostics/
 ├── regressions/
-│   ├── parameter_selection/   baseline/, splines/, groupsort/
-│   └── final_run/             baseline/, calibration/, splines/, groupsort/, summary/
+│   ├── parameter_selection/
+│   │   ├── baseline/
+│   │   ├── splines/
+│   │   └── groupsort/
+│   └── final_run/
+│       ├── baseline/
+│       ├── calibration/
+│       ├── splines/
+│       ├── groupsort/
+│       └── summary/
 └── settings.json
 ```
 
@@ -140,7 +155,7 @@ Each script saves its intermediate results and training logs in the accompanying
 | Model | Parameter selection | Final run |
 | --- | --- | --- |
 | Joint | [`joint_search`](code/generative_models/parameter_selection/joint/select_joint.py) compares network widths and training lengths. | [`joint.py`](code/generative_models/final_run/joint/joint.py) fits the joint diffusion model and draws the synthetic sample, an independent calibration pilot and a diagnostic sample. |
-| Conditional (Remedy 1) | [`boosting`](code/generative_models/parameter_selection/conditional_means/select_means.py) tunes the conditional means. [`diffusion`](code/generative_models/parameter_selection/conditional_diffusion/select_diffusion.py) tunes the covariate and residual models. | [`conditional.py`](code/generative_models/final_run/conditional/conditional.py) combines the fitted means with diffusion draws to generate the conditional sample. |
+| Conditional (Remedy 1) | [`boosting`](code/generative_models/parameter_selection/conditional/means/select_means.py) tunes the conditional means. [`diffusion`](code/generative_models/parameter_selection/conditional/diffusion/select_diffusion.py) tunes the covariate and residual models. | [`conditional.py`](code/generative_models/final_run/conditional/conditional.py) combines the fitted means with diffusion draws to generate the conditional sample. |
 
 The joint pilot selected 20,000 updates. The reported fits used 5,000.
 
