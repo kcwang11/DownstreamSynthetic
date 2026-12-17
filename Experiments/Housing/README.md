@@ -146,16 +146,14 @@ Each script saves its intermediate results and training logs in the accompanying
 
 - [`settings.json`](code/settings.json) stores fitting parameters, random seeds, search grids and expected diagnostic values.
 - `parameter_selection/` contains the scripts for tuning each model.
-- `final_run/` contains the scripts that use the selected settings to run the 90 replications and produce the estimates, diagnostics and figure reported in the paper.
+- `final_run/` contains the scripts that produce the results reported in the paper.
 
 ### Generative models
 
 | Model | Parameter selection | Final run |
 | --- | --- | --- |
-| Joint | [`joint_search`](code/generative_models/parameter_selection/joint/select_joint.py) compares network widths and training lengths. | [`joint.py`](code/generative_models/final_run/joint/joint.py) fits the joint diffusion model and draws the synthetic sample, an independent calibration pilot and a diagnostic sample. |
-| Conditional (Remedy 1) | [`boosting`](code/generative_models/parameter_selection/conditional/means/select_means.py) tunes the conditional means. [`diffusion`](code/generative_models/parameter_selection/conditional/diffusion/select_diffusion.py) tunes the covariate and residual models. | [`conditional.py`](code/generative_models/final_run/conditional/conditional.py) combines the fitted means with diffusion draws to generate the conditional sample. |
-
-The joint pilot selected 20,000 updates. The reported fits used 5,000.
+| Joint | [`joint_search`](code/generative_models/parameter_selection/joint/select_joint.py) — Edit `CANDIDATES` in `select_joint.py`. | [`joint.py`](code/generative_models/final_run/joint/joint.py) — Set `HIDDEN_WIDTH` and `PUBLICATION_ADAM_UPDATES` near the top of the file. |
+| Conditional (Remedy 1) | [`boosting`](code/generative_models/parameter_selection/conditional/means/select_means.py) (means) and [`diffusion`](code/generative_models/parameter_selection/conditional/diffusion/select_diffusion.py) (covariates and residuals) | [`conditional.py`](code/generative_models/final_run/conditional/conditional.py) reads `means` and `conditional` under `fit_settings.groups` in [`settings.json`](code/settings.json) for each training size. |
 
 [`diagnostics.py`](code/generative_models/final_run/diagnostics/diagnostics.py) evaluates both generators using training and test losses, Wasserstein distances and copying checks. It includes the copying test from [Meehan et al.](https://github.com/casey-meehan/data-copying) and its license.
 
@@ -165,11 +163,11 @@ The baseline, calibration and both constrained regressions use the same joint sy
 
 | Method | Parameter selection | Final run |
 | --- | --- | --- |
-| `ordinary` (no remedy) | [`baseline_search`](code/regressions/parameter_selection/baseline/select_baseline.py) compares boosted trees and neural networks. | [`baseline.py`](code/regressions/final_run/baseline/baseline.py) applies the cross-fitted estimator to the real and joint synthetic samples. |
+| `ordinary` (no remedy) | [`baseline_search`](code/regressions/parameter_selection/baseline/select_baseline.py) | Edit `NuisanceSettings` in [`baseline.py`](code/regressions/final_run/baseline/baseline.py). |
 | `conditional` (Remedy 1) | Uses the baseline regression settings. | [`baseline.py`](code/regressions/final_run/baseline/baseline.py) applies the same estimator to the conditional sample. |
-| `calibrated` (Remedy 2) | Uses the baseline regression settings. | [`calibration.py`](code/regressions/final_run/calibration/calibration.py) adjusts the joint sample using an independent pilot of the same size and the real-data estimate. |
-| `constrained_spline` (Remedy 3) | [`spline_search`](code/regressions/parameter_selection/splines/select_splines.py) selects spline resolution and slope bounds. | [`splines.py`](code/regressions/final_run/splines/splines.py) fits the constrained spline regression. |
-| `constrained_nn` (Remedy 3) | [`groupsort_search`](code/regressions/parameter_selection/groupsort/select_groupsort.py) selects the architecture, regularization and stopping point. | [`groupsort.py`](code/regressions/final_run/groupsort/groupsort.py) fits the constrained GroupSort neural network. |
+| `calibrated` (Remedy 2) | Uses the baseline regression settings. | [`calibration.py`](code/regressions/final_run/calibration/calibration.py) — Edit `calibrated_coefficient()` to change the calibration step. |
+| `constrained_spline` (Remedy 3) | [`spline_search`](code/regressions/parameter_selection/splines/select_splines.py) | [`splines.py`](code/regressions/final_run/splines/splines.py) reads `spline` under `fit_settings.groups` in [`settings.json`](code/settings.json) for each training size. |
+| `constrained_nn` (Remedy 3) | [`groupsort_search`](code/regressions/parameter_selection/groupsort/select_groupsort.py) | Edit `fit_settings.groupsort` in [`settings.json`](code/settings.json) and `STOP_RULE` in [`groupsort.py`](code/regressions/final_run/groupsort/groupsort.py). |
 
 [`summary.py`](code/regressions/final_run/summary/summary.py) collects the replication estimates and diagnostics, draws the figure and checks the appendix table.
 
@@ -185,9 +183,9 @@ outputs/
 
 | File | Contents |
 | --- | --- |
-| [`appendix_diagnostics.csv`](outputs/appendix_diagnostics.csv) | Six rows, one per generator and training size, with losses, Wasserstein distances and copying diagnostics. |
+| [`appendix_diagnostics.csv`](outputs/appendix_diagnostics.csv) | Losses, Wasserstein distances and copying diagnostics by generator and training size. |
 | [`coefficients.csv`](outputs/coefficients.csv) | One row per replication with the real estimate (`beta_real`), five synthetic estimates and the joint generator’s held-out Wasserstein distance. |
-| [`figure_data.csv`](outputs/figure_data.csv) | Means, standard errors and 95% confidence intervals for the 18 plotted points. |
+| [`figure_data.csv`](outputs/figure_data.csv) | Means, standard errors and 95% confidence intervals for each plotted point. |
 | [`housing_remedy_mse.pdf`](outputs/housing_remedy_mse.pdf) | The paper figure. The left panel compares coefficient error across methods. The right panel shows the joint generator’s held-out Wasserstein distance. |
 
 Each training size (500, 2,000 and 8,000) has 30 replications. Each synthetic sample is 20 times the training size.
