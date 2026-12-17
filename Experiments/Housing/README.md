@@ -21,7 +21,7 @@ You’ll need Python 3.12 and, for the full experiment, an NVIDIA GPU with a CUD
 
 Open PowerShell in `Experiments/Housing/`. Complete steps 1 and 2 once. For each subsequent run, start at step 3.
 
-### 1. Set up Python for data preparation, regression and plotting
+### 1. Set up the CPU environment
 
 ```powershell
 py -3.12 -m venv .venv-cpu
@@ -45,8 +45,6 @@ Run the following command to rebuild the PDF and `figure_data.csv` from the incl
 
 ### 2. Set up the GPU for model fitting
 
-Create a second Python environment for the GPU packages. [`run.py`](run.py) will switch to it automatically when needed.
-
 ```powershell
 py -3.12 -m venv .venv-gpu
 .\.venv-gpu\Scripts\python.exe -m pip install `
@@ -57,7 +55,7 @@ py -3.12 -m venv .venv-gpu
 
 ### 3. Run all 90 replications
 
-Run these three lines together in `Experiments/Housing/`. They select the CPU and GPU environments and start the experiment. The full run replaces the four files in [`outputs/`](#outputs).
+The full run replaces the four files in [`outputs/`](#outputs).
 
 ```powershell
 .\.venv-cpu\Scripts\Activate.ps1
@@ -65,13 +63,11 @@ $env:DOWNSTREAM_GPU_PYTHON = "$PWD\.venv-gpu\Scripts\python.exe"
 python run.py all
 ```
 
-The script downloads and prepares the data as needed, fits both generators, runs all five regression methods and checks the diagnostics against the paper. It uses the saved settings, so you can skip parameter selection.
+The script prepares the data automatically and uses the saved settings. No separate tuning step is required.
 
 ### 4. View the results
 
-When the run finishes, open [`outputs/housing_remedy_mse.pdf`](outputs/housing_remedy_mse.pdf) to see the figure or [`outputs/coefficients.csv`](outputs/coefficients.csv) to inspect individual replications.
-
-### Optional commands
+Open the [figure](outputs/housing_remedy_mse.pdf) or the [coefficient estimates for each replication](outputs/coefficients.csv).
 
 <details>
 <summary>Optional commands for individual steps</summary>
@@ -88,6 +84,8 @@ To run a single step, use the first two lines of step 3, then choose a command b
 | See all options | `python run.py --help` |
 
 Choose `--n` from `500`, `2000` or `8000` and `--rep` from `0` through `29`. The [regressions table](#regressions) lists the five `--method` names.
+
+Use `python run.py tune <search>` with a search name from the [Code](#code) tables below. Searches leave the saved settings unchanged.
 
 Individual cases save their results in the corresponding `logs/` folders. If you ran all 90 cases separately, use `python run.py figure --from-runs` to collect the CSVs and draw the figure, then `python run.py tables` to check the diagnostic table.
 
@@ -106,9 +104,9 @@ data/
     └── z_transform.json
 ```
 
-[`prepare.py`](data/prepare.py) downloads the 20,640 California Housing records through scikit-learn, scales latitude, longitude and median house age, and builds the samples using the saved row indices. The full experiment handles this automatically. To prepare the data separately, run `python run.py data`.
+[`prepare.py`](data/prepare.py) downloads California Housing, scales the covariates and creates the samples using the saved row indices.
 
-The five files in [`splits/`](data/splits/) record which rows and scaling the paper used. The script creates `splits/local/` for the download cache, nine development samples and 90 reporting samples. These contain observations and stay off GitHub.
+`splits/local/` holds the downloaded data and prepared samples.
 
 | File | Purpose |
 | --- | --- |
@@ -131,10 +129,10 @@ code/
 └── settings.json
 ```
 
-Each model and regression script saves intermediate files in its own `logs/` folder. These files stay on your computer.
+Each script saves its intermediate results and training logs in the accompanying `logs/` folder.
 
 - [`settings.json`](code/settings.json) stores fitting parameters, random seeds, search grids and expected diagnostic values.
-- `parameter_selection/` contains the optional searches. Use `python run.py tune <search>` with a search name from the tables below. Searches leave the saved settings unchanged.
+- `parameter_selection/` contains the scripts for tuning each model.
 - `run/` contains the scripts that fit the models and produce the estimates, diagnostics and figure.
 
 ### Generative models
@@ -175,10 +173,10 @@ outputs/
 | File | Contents |
 | --- | --- |
 | [`appendix_diagnostics.csv`](outputs/appendix_diagnostics.csv) | Six rows, one per generator and training size, with losses, Wasserstein distances and copying diagnostics. |
-| [`coefficients.csv`](outputs/coefficients.csv) | One row per replication with the training size (`n`), replication number, synthetic size (`m`), real-data estimate (`beta_real`), five synthetic estimates and the joint generator’s held-out Wasserstein distance (`joint_heldout_w1`). |
+| [`coefficients.csv`](outputs/coefficients.csv) | One row per replication with the real estimate (`beta_real`), five synthetic estimates and the joint generator’s held-out Wasserstein distance. |
 | [`figure_data.csv`](outputs/figure_data.csv) | Means, standard errors and 95% confidence intervals for the 18 plotted points. |
 | [`housing_remedy_mse.pdf`](outputs/housing_remedy_mse.pdf) | The paper figure. The left panel compares coefficient error across methods. The right panel shows the joint generator’s held-out Wasserstein distance. |
 
 Each training size (500, 2,000 and 8,000) has 30 replications. Each synthetic sample is 20 times the training size.
 
-The true coefficient is unknown, so we use the real training estimate (`beta_real`) as the reference. For each method, we square the difference between the synthetic and real estimates within each replication, then average the squared differences across the 30 replications at each training size.
+The true coefficient is unknown. Each point in the left panel averages the squared difference between the synthetic estimate and `beta_real` over 30 replications.
