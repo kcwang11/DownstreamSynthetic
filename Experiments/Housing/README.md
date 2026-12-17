@@ -2,11 +2,11 @@
 
 ```text
 Housing/
-├── code/          Parameter selection, model fitting, regression and diagnostics.
+├── code/          Code for running the parameter selection, model fitting, synthetic data generation, regression, and diagnostics.
 ├── data/          Download and preprocessing scripts, plus saved sample splits.
-├── results/       Paper figure, estimates for each replication and diagnostic tables.
+├── outputs/       Paper figure, estimates for each replication and diagnostic tables.
 ├── README.md      Setup instructions and links to each method.
-├── run.py         Entry point for the full study, a single replication or one step.
+├── run.py         Helper script to run components of the study from this folder.
 └── settings.json  Model settings, search grids, random seeds and device choices.
 ```
 
