@@ -26,7 +26,7 @@ from scipy.stats import t
 
 from run import RESULTS, SIZES
 
-PUBLISHED = ROOT / "results"
+PUBLISHED = ROOT / "outputs"
 OWNERS = {
     "ordinary": "baseline",
     "conditional": "baseline",
@@ -94,7 +94,7 @@ def rounded_table(diagnostics):
 def check_table():
     actual = rounded_table(csv_rows("appendix_diagnostics.csv"))
     if actual != settings("expected_diagnostics"):
-        raise ValueError("Diagnostics differ from the paper. See results/appendix_diagnostics.csv.")
+        raise ValueError("Diagnostics differ from the paper. See outputs/appendix_diagnostics.csv.")
     print("All six diagnostic rows match the paper.")
 
 

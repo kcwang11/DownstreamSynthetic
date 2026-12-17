@@ -27,7 +27,7 @@ def invoke(script, *args):
 def collect_figure(folder):
     output = study_output(folder)
     if folder.name == "Housing":
-        output = output / "results"
+        output = output / "outputs"
     figure, = output.glob("*.pdf")
     dest = BUILD / "figures"
     dest.mkdir(exist_ok=True, parents=True)

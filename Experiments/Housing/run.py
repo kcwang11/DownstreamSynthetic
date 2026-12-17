@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SPLITS = ROOT / "data/splits"
 WORK = Path(os.environ.get("DOWNSTREAM_BUILD", ROOT)).resolve()
-RESULTS = WORK / "results"
+RESULTS = WORK / "outputs"
 VERIFY = os.environ.get("DOWNSTREAM_VERIFY", "0") == "1"
 GPU = os.environ.get("DOWNSTREAM_GPU_PYTHON", sys.executable)
 sys.dont_write_bytecode = True

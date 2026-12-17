@@ -126,7 +126,7 @@ for year, suffix in nhanes.CYCLES:
 
 ### Prepare the data and fit the models
 
-In either experiment folder, run the following commands to preprocess the data, construct the samples, and fit the models. Housing saves the paper outputs in [`results/`](Experiments/Housing/results/). NHANES saves its outputs in `build/`.
+In either experiment folder, run the following commands to preprocess the data, construct the samples, and fit the models. Housing saves the paper outputs in [`outputs/`](Experiments/Housing/outputs/). NHANES saves its outputs in `build/`.
 
 ```powershell
 python run.py data

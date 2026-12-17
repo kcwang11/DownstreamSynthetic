@@ -16,10 +16,10 @@ We estimate the association between median income and median house value after a
 
 | File | Contents |
 | --- | --- |
-| [Figure](results/housing_remedy_mse.pdf) | Coefficient error and held-out Wasserstein distance. |
-| [Coefficients](results/coefficients.csv) | Numeric results for each replicate. `beta_real` is the estimate from the real training sample, the ground truth is not known. The next five columns give each of the the synthetic estimates under no remedy, remedy 1, remedy 2, remedy 3 with the constrained spline, and remedy 3 with the constrained NN. The last column gives the joint generator's held-out distance. |
-| [Figure data](results/figure_data.csv) | Means, standard errors and 95% intervals for the 18 plotted points. |
-| [Appendix diagnostics](results/appendix_diagnostics.csv) | Training and test losses, Wasserstein distances and copying diagnostics by generator and sample size. |
+| [Figure](outputs/housing_remedy_mse.pdf) | Coefficient error and held-out Wasserstein distance. |
+| [Coefficients](outputs/coefficients.csv) | Numeric results for each replicate. `beta_real` is the estimate from the real training sample, the ground truth is not known. The next five columns give each of the the synthetic estimates under no remedy, remedy 1, remedy 2, remedy 3 with the constrained spline, and remedy 3 with the constrained NN. The last column gives the joint generator's held-out distance. |
+| [Figure data](outputs/figure_data.csv) | Means, standard errors and 95% intervals for the 18 plotted points. |
+| [Appendix diagnostics](outputs/appendix_diagnostics.csv) | Training and test losses, Wasserstein distances and copying diagnostics by generator and sample size. |
 
 The coefficient error is the squared difference from the real training estimate, averaged across replications. To redraw the figure from the included coefficients, install the [CPU dependencies](#cpu-environment) and run `python run.py figure`.
 
@@ -90,6 +90,6 @@ python run.py data
 python run.py all
 ```
 
-A full run replaces the files in `results/`. To keep the published results intact, set `DOWNSTREAM_BUILD` to a separate output directory before running any commands. Use `python run.py case --n 500 --rep 0` for one replication. Add `--method calibrated` to limit the case to calibration. After running all cases individually, use `python run.py figure --from-runs` and `python run.py tables`.
+A full run replaces the files in `outputs/`. To keep the published results intact, set `DOWNSTREAM_BUILD` to a separate output directory before running any commands. Use `python run.py case --n 500 --rep 0` for one replication. Add `--method calibrated` to limit the case to calibration. After running all cases individually, use `python run.py figure --from-runs` and `python run.py tables`.
 
 The parameter searches are optional. For example, `python run.py tune boosting --n 500` repeats the conditional-mean search. Other searches are `joint_search`, `diffusion`, `baseline_search`, `spline_search` and `groupsort_search`. Search outputs stay in the respective `logs/` folders. For the joint model, the pilot selected 20,000 updates and the reported fits used 5,000.
