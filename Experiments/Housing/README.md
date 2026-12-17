@@ -2,62 +2,41 @@
 
 ```text
 Housing/
-├── code/       Model tuning, synthetic data generation, regression and diagnostics.
-├── data/       Download and preprocessing scripts, saved sample splits and scaling information.
-├── outputs/    The paper figure, replication estimates, plot data and appendix diagnostics.
-├── README.md   This guide to running the experiment and finding its files.
-└── run.py      Command-line entry point for the full study or individual steps.
+├── code/       Generative models, regressions and their settings.
+├── data/       Download and preprocessing scripts and saved sample splits.
+├── outputs/    The paper figure and three CSV files with the results.
+├── README.md   This guide.
+└── run.py      Runs the experiment or any individual step.
 ```
 
-We estimate the association between median income and median house value, adjusting for latitude, longitude and median house age. We run 30 replications at each training size (500, 2,000 and 8,000). Each synthetic sample is 20 times the size of its real training sample.
+We estimate the association between median income and median house value, adjusting for latitude, longitude and median house age.
 
-## Using `run.py`
+## Run the experiment
 
-Run the commands below in PowerShell from `Experiments/Housing/` with the [CPU environment](#cpu-environment) active. Use `python run.py --help` to see the options.
-
-**Where files go.** By default, [`run.py`](run.py) writes intermediate files to each script’s `logs/` folder and replaces the corresponding files in [`outputs/`](#outputs). To keep the published files intact, set a separate working directory before running any commands. Keep the same PowerShell session open for all steps.
+Open PowerShell in `Experiments/Housing/`. After [setup](#requirements), run
 
 ```powershell
-$env:DOWNSTREAM_BUILD = "$PWD\build"
-```
-
-With this setting, new results go to `build/outputs/` and the log folders appear under `build/data/` and `build/code/`.
-
-### Redraw the figure
-
-This only requires the CPU environment. The runner uses the published [`coefficients.csv`](outputs/coefficients.csv) unless it finds a copy in the selected output folder. It writes `figure_data.csv` and `housing_remedy_mse.pdf`.
-
-```powershell
-python run.py figure
-```
-
-### Refit the study
-
-Set up the [GPU environment](#gpu-environment) as well. The first command downloads and prepares the [data](#data). The second runs all 90 replications using the saved [settings](code/settings.json), produces all four [outputs](#outputs) and checks the appendix diagnostics against the paper.
-
-```powershell
-python run.py data
 python run.py all
 ```
 
-### Run individual steps
+[`run.py`](run.py) downloads and prepares the data as needed, fits both generators, runs all five regression methods across 90 replications and checks the diagnostics against the paper. It uses the saved settings, so you can skip parameter selection.
 
-| Task | Command |
-| --- | --- |
-| Run all five methods for one replication | `python run.py case --n 500 --rep 0` |
-| Run just calibration for that replication | `python run.py case --n 500 --rep 0 --method calibrated` |
-| Fit only the joint generator and draw its samples | `python run.py case --n 500 --rep 0 --only joint` |
-| Repeat the conditional-mean parameter search | `python run.py tune boosting --n 500` |
+The full run replaces the four files in [`outputs/`](#outputs). Open the [figure](outputs/housing_remedy_mse.pdf) or the [estimates for each replication](outputs/coefficients.csv) to see the results.
 
-For a single case, choose `--n` from `500`, `2000` or `8000` and `--rep` from `0` through `29`. The [regression table](#regressions) lists the five `--method` names. Individual cases write to `logs/`. Once all 90 cases are complete, run `python run.py figure --from-runs` to collect the CSVs and draw the figure, then `python run.py tables` to check the diagnostic table.
+**Just want to redraw the figure?** Run `python run.py figure` after the CPU setup below. It uses the included estimates to rebuild the PDF and `figure_data.csv`. You can skip the GPU setup, dataset download and model fitting.
 
 ### Requirements
 
-#### CPU environment
+Use Python 3.12. The full experiment also needs an NVIDIA GPU with a CUDA 12.8-compatible driver. Run the setup commands in the same PowerShell window you’ll use for the experiment.
 
-Use Python 3.12.3 for data preparation, regression and plotting. With the CPU environment active, run
+<details>
+<summary><strong>First time here? Set up Python for the experiment</strong></summary>
+
+**1. Install the CPU packages.** This creates a local Python environment for data preparation, regression and plotting. If you only want to redraw the figure, stop after this step and run `python run.py figure`.
 
 ```powershell
+py -3.12 -m venv .venv-cpu
+.\.venv-cpu\Scripts\Activate.ps1
 python -m pip install `
     numpy==1.26.4 scipy==1.12.0 joblib==1.4.2 matplotlib==3.10.0 `
     numba==0.65.0 threadpoolctl==3.5.0 POT==0.9.7.post1 torch==2.4.1 `
@@ -65,19 +44,50 @@ python -m pip install `
     pillow==11.1.0 contourpy==1.3.1 kiwisolver==1.4.8 psutil==5.9.0
 ```
 
-#### GPU environment
-
-Refitting the models also requires a separate GPU environment. The study used Python 3.12.15 with CUDA 12.8. Replace the example path with your GPU environment’s Python executable.
+**2. Install the GPU packages.** This creates a second environment for model fitting. The runner switches to it automatically when needed.
 
 ```powershell
-$env:DOWNSTREAM_GPU_PYTHON = 'C:\path\to\cuda-environment\python.exe'
+py -3.12 -m venv .venv-gpu
+$env:DOWNSTREAM_GPU_PYTHON = "$PWD\.venv-gpu\Scripts\python.exe"
 & $env:DOWNSTREAM_GPU_PYTHON -m pip install `
     --extra-index-url https://download.pytorch.org/whl/cu128 `
     torch==2.11.0+cu128 numpy==2.5.4 scipy==1.18.1 scikit-learn==1.9.1 `
     pandas==3.1.0 joblib==1.6.0 threadpoolctl==3.7.0
 ```
 
-Keep the CPU environment active and use the same PowerShell session for the full run. The runner uses `DOWNSTREAM_GPU_PYTHON` for GPU fits.
+You can now run `python run.py all`. The original study used Python 3.12.3 for CPU work and 3.12.15 for GPU work.
+
+</details>
+
+<details>
+<summary>Returning to the project in a new PowerShell window</summary>
+
+From `Experiments/Housing/`, run
+
+```powershell
+.\.venv-cpu\Scripts\Activate.ps1
+$env:DOWNSTREAM_GPU_PYTHON = "$PWD\.venv-gpu\Scripts\python.exe"
+```
+
+</details>
+
+<details>
+<summary>Optional commands for individual steps</summary>
+
+| Task | Command |
+| --- | --- |
+| Download and prepare the data | `python run.py data` |
+| Run one replication | `python run.py case --n 500 --rep 0` |
+| Run only calibration for that replication | `python run.py case --n 500 --rep 0 --method calibrated` |
+| Fit only the joint generator | `python run.py case --n 500 --rep 0 --only joint` |
+| Repeat a parameter search | `python run.py tune boosting --n 500` |
+| See all options | `python run.py --help` |
+
+Choose `--n` from `500`, `2000` or `8000` and `--rep` from `0` through `29`. The [regressions table](#regressions) lists the five `--method` names.
+
+Individual cases save their results in the corresponding `logs/` folders. If you ran all 90 cases separately, use `python run.py figure --from-runs` to collect the CSVs and draw the figure, then `python run.py tables` to check the diagnostic table.
+
+</details>
 
 ## Data
 
@@ -99,8 +109,6 @@ data/
 
 - [`download.py`](data/download/download.py) fetches the 20,640 California Housing records through scikit-learn and caches them in `download/logs/`. The repository excludes the raw data.
 - [`preprocess.py`](data/preprocess/preprocess.py) scales the three adjustment variables and rebuilds the development and reporting samples in `preprocess/logs/`. It reuses the cached data when available.
-
-Use `python run.py data` for both steps. To run them separately, use `python run.py download` and `python run.py preprocess`.
 
 The files in [`splits/`](data/splits/) let each run use the same rows and scaling as the paper.
 
@@ -125,7 +133,7 @@ code/
 └── settings.json
 ```
 
-Each method folder contains one Python script and its own `logs/` folder. As in `data/`, GitHub includes a `.gitkeep` placeholder so the folder is visible. Intermediate samples, search results and training records stay local.
+Each script saves intermediate files in its own `logs/` folder. These files stay on your computer.
 
 - [`settings.json`](code/settings.json) stores fitting parameters, random seeds, search grids and expected diagnostic values.
 - `parameter_selection/` contains the optional searches. Use `python run.py tune <search>` with a search name from the tables below. Searches leave the saved settings unchanged.
@@ -172,5 +180,7 @@ outputs/
 | [`coefficients.csv`](outputs/coefficients.csv) | One row per replication with the training size (`n`), replication number, synthetic size (`m`), real-data estimate (`beta_real`), five synthetic estimates and the joint generator’s held-out Wasserstein distance (`joint_heldout_w1`). |
 | [`figure_data.csv`](outputs/figure_data.csv) | Means, standard errors and 95% confidence intervals for the 18 plotted points. |
 | [`housing_remedy_mse.pdf`](outputs/housing_remedy_mse.pdf) | The paper figure. The left panel compares coefficient error across methods. The right panel shows the joint generator’s held-out Wasserstein distance. |
+
+Each training size (500, 2,000 and 8,000) has 30 replications. Each synthetic sample is 20 times the training size.
 
 The true coefficient is unknown, so we use the real training estimate (`beta_real`) as the reference. For each method, we square the difference between the synthetic and real estimates within each replication, then average the squared differences across the 30 replications at each training size.
