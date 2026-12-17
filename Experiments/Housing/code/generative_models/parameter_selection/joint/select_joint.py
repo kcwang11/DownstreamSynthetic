@@ -25,7 +25,7 @@ def _seed(*parts: int) -> int:
 
 from functools import partial
 
-from generative_models.run.joint.joint import (
+from generative_models.final_run.joint.joint import (
     DdpmSettings,
     _FiveDimensionalDenoiser,
     fit_ddpm_generator,

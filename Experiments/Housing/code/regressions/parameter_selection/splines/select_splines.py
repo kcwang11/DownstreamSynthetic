@@ -17,12 +17,12 @@ from dataclasses import dataclass
 from itertools import product
 
 import numpy as np
-from regressions.run.baseline.baseline import (
+from regressions.final_run.baseline.baseline import (
     PRIMARY_NUISANCE_SETTINGS,
     NuisanceSettings,
     make_nuisance_learner,
 )
-from regressions.run.splines.splines import fit
+from regressions.final_run.splines.splines import fit
 
 from data.prepare import TabularSample
 from run import VERIFY, archive, development, logs, ncseed, read, write

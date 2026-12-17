@@ -82,7 +82,7 @@ def adjacent_difference_matrix(intervals: int) -> tuple[sparse.csr_matrix, np.nd
 
 
 import torch
-from regressions.run.baseline.baseline import coefficient
+from regressions.final_run.baseline.baseline import coefficient
 from scipy.sparse.linalg import factorized
 from sklearn.model_selection import KFold
 

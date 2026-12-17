@@ -19,8 +19,8 @@ import numpy as np
 from generative_models.parameter_selection.conditional_means.select_means import (
     boosting,
 )
-from generative_models.run import diagnostics
-from generative_models.run.conditional.conditional import fit_diffusion, fit_means
+from generative_models.final_run import diagnostics
+from generative_models.final_run.conditional.conditional import fit_diffusion, fit_means
 
 from run import LOCAL_DATA, ROOT, VERIFY, archive, logs, read, seed, settings, write
 

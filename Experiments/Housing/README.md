@@ -122,10 +122,10 @@ data/
 code/
 ├── generative_models/
 │   ├── parameter_selection/   joint/, conditional_means/, conditional_diffusion/
-│   └── run/                   joint/, conditional/, diagnostics/
+│   └── final_run/             joint/, conditional/, diagnostics/
 ├── regressions/
 │   ├── parameter_selection/   baseline/, splines/, groupsort/
-│   └── run/                   baseline/, calibration/, splines/, groupsort/, summary/
+│   └── final_run/             baseline/, calibration/, splines/, groupsort/, summary/
 └── settings.json
 ```
 
@@ -133,32 +133,32 @@ Each script saves its intermediate results and training logs in the accompanying
 
 - [`settings.json`](code/settings.json) stores fitting parameters, random seeds, search grids and expected diagnostic values.
 - `parameter_selection/` contains the scripts for tuning each model.
-- `run/` contains the scripts that fit the models and produce the estimates, diagnostics and figure.
+- `final_run/` contains the scripts that use the selected settings to run the 90 replications and produce the estimates, diagnostics and figure reported in the paper.
 
 ### Generative models
 
-| Model | Parameter selection | Run |
+| Model | Parameter selection | Final run |
 | --- | --- | --- |
-| Joint | [`joint_search`](code/generative_models/parameter_selection/joint/select_joint.py) compares network widths and training lengths. | [`joint.py`](code/generative_models/run/joint/joint.py) fits the joint diffusion model and draws the synthetic sample, an independent calibration pilot and a diagnostic sample. |
-| Conditional (Remedy 1) | [`boosting`](code/generative_models/parameter_selection/conditional_means/select_means.py) tunes the conditional means. [`diffusion`](code/generative_models/parameter_selection/conditional_diffusion/select_diffusion.py) tunes the covariate and residual models. | [`conditional.py`](code/generative_models/run/conditional/conditional.py) combines the fitted means with diffusion draws to generate the conditional sample. |
+| Joint | [`joint_search`](code/generative_models/parameter_selection/joint/select_joint.py) compares network widths and training lengths. | [`joint.py`](code/generative_models/final_run/joint/joint.py) fits the joint diffusion model and draws the synthetic sample, an independent calibration pilot and a diagnostic sample. |
+| Conditional (Remedy 1) | [`boosting`](code/generative_models/parameter_selection/conditional_means/select_means.py) tunes the conditional means. [`diffusion`](code/generative_models/parameter_selection/conditional_diffusion/select_diffusion.py) tunes the covariate and residual models. | [`conditional.py`](code/generative_models/final_run/conditional/conditional.py) combines the fitted means with diffusion draws to generate the conditional sample. |
 
 The joint pilot selected 20,000 updates. The reported fits used 5,000.
 
-[`diagnostics.py`](code/generative_models/run/diagnostics/diagnostics.py) evaluates both generators using training and test losses, Wasserstein distances and copying checks. It includes the copying test from [Meehan et al.](https://github.com/casey-meehan/data-copying) and its license.
+[`diagnostics.py`](code/generative_models/final_run/diagnostics/diagnostics.py) evaluates both generators using training and test losses, Wasserstein distances and copying checks. It includes the copying test from [Meehan et al.](https://github.com/casey-meehan/data-copying) and its license.
 
 ### Regressions
 
 The baseline, calibration and both constrained regressions use the same joint synthetic sample. Remedy 1 uses the conditional sample. Each `--method` name is also a column in [`coefficients.csv`](outputs/coefficients.csv).
 
-| Method | Parameter selection | Run |
+| Method | Parameter selection | Final run |
 | --- | --- | --- |
-| `ordinary` (no remedy) | [`baseline_search`](code/regressions/parameter_selection/baseline/select_baseline.py) compares boosted trees and neural networks. | [`baseline.py`](code/regressions/run/baseline/baseline.py) applies the cross-fitted estimator to the real and joint synthetic samples. |
-| `conditional` (Remedy 1) | Uses the baseline regression settings. | [`baseline.py`](code/regressions/run/baseline/baseline.py) applies the same estimator to the conditional sample. |
-| `calibrated` (Remedy 2) | Uses the baseline regression settings. | [`calibration.py`](code/regressions/run/calibration/calibration.py) adjusts the joint sample using an independent pilot of the same size and the real-data estimate. |
-| `constrained_spline` (Remedy 3) | [`spline_search`](code/regressions/parameter_selection/splines/select_splines.py) selects spline resolution and slope bounds. | [`splines.py`](code/regressions/run/splines/splines.py) fits the constrained spline regression. |
-| `constrained_nn` (Remedy 3) | [`groupsort_search`](code/regressions/parameter_selection/groupsort/select_groupsort.py) selects the architecture, regularization and stopping point. | [`groupsort.py`](code/regressions/run/groupsort/groupsort.py) fits the constrained GroupSort neural network. |
+| `ordinary` (no remedy) | [`baseline_search`](code/regressions/parameter_selection/baseline/select_baseline.py) compares boosted trees and neural networks. | [`baseline.py`](code/regressions/final_run/baseline/baseline.py) applies the cross-fitted estimator to the real and joint synthetic samples. |
+| `conditional` (Remedy 1) | Uses the baseline regression settings. | [`baseline.py`](code/regressions/final_run/baseline/baseline.py) applies the same estimator to the conditional sample. |
+| `calibrated` (Remedy 2) | Uses the baseline regression settings. | [`calibration.py`](code/regressions/final_run/calibration/calibration.py) adjusts the joint sample using an independent pilot of the same size and the real-data estimate. |
+| `constrained_spline` (Remedy 3) | [`spline_search`](code/regressions/parameter_selection/splines/select_splines.py) selects spline resolution and slope bounds. | [`splines.py`](code/regressions/final_run/splines/splines.py) fits the constrained spline regression. |
+| `constrained_nn` (Remedy 3) | [`groupsort_search`](code/regressions/parameter_selection/groupsort/select_groupsort.py) selects the architecture, regularization and stopping point. | [`groupsort.py`](code/regressions/final_run/groupsort/groupsort.py) fits the constrained GroupSort neural network. |
 
-[`summary.py`](code/regressions/run/summary/summary.py) collects the replication estimates and diagnostics, draws the figure and checks the appendix table.
+[`summary.py`](code/regressions/final_run/summary/summary.py) collects the replication estimates and diagnostics, draws the figure and checks the appendix table.
 
 ## Outputs
 
