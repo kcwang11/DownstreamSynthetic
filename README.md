@@ -37,15 +37,15 @@ Does distributional accuracy imply downstream accuracy? That is, does
 
 hold?
 
-The paper provides five main results, each illustrated by a corresponding simulation.
+The paper provides five main results:
 
 1. **Distributional accuracy is insufficient.** The synthetic distribution can be arbitrarily close to the real distribution in Wasserstein distance while the downstream estimator remains inconsistent.
-2. **Sufficient conditions.** Under additional smoothness assumptions, we derive sharp rates relating distributional accuracy to downstream estimation accuracy.
-3. **Remedy 1 — Conditional generation.** Preserve the relevant conditional relationships during data generation.
-4. **Remedy 2 — Calibration.** Adjust the synthetic data using a coefficient estimate obtained from the real data.
-5. **Remedy 3 — Constrained regression.** Recover the coefficient by restricting the downstream regressions, using only the released synthetic data.
+2. **Sufficient conditions.** Under additional smoothness assumptions, distributional accuracy does imply downstream accuracy.
+3. **Remedy 1 — Conditional generation.** Preserving the relevant conditional relationships during data generation can guarantee downstream accuracy.
+4. **Remedy 2 — Calibration.** Adjusting the synthetic data using a coefficient estimate obtained from the real data can preserve downstream accuracy.
+5. **Remedy 3 — Constrained regression.** Under additional smoothness assumptions, restricting the downstream estimation method can preserve downstream accuracy.
 
-We further examine the three remedies in two real-data experiments using California Housing and NHANES. Each study has its own self-contained folder.
+We examine each of these results in a simulation study. We further examine the three remedies in two real-data experiments using California Housing and NHANES. Each simulation/experiment has its own self-contained folder.
 
 Each simulation may be run independently from the Python script in its folder. Its `outputs/` folder contains the numerical results (CSV) and figure (PDF) used in the paper.
 
