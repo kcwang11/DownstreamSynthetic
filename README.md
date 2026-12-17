@@ -1,22 +1,91 @@
 # Semiparametric Regression with Synthetic Data
 
-This repository contains the simulations and experiments for the paper https://arxiv.org/abs/2612.23804. In the paper are 5 simulations and 2 experiments, which are organized into the self contained folders listed below. Each simulation may be reproduced independently by running the .py file, and collects all resources used in the paper in its outputs folder. Each experiment requires the user to first download the dataset from the official source into the corresponding Data folder, which includes a script to do so from the source available at the time of the paper's release, as well as a script to perform all data preprocessing. For each experiment, there are two generative models and a number of regressions that need to be fit and run. This code is available in...
+This repository contains the five simulations and two experiments reported in [Semiparametric Regression with Synthetic Data](https://arxiv.org/abs/2612.23804). Each study has its own self-contained folder.
+
+Each simulation runs independently from a single Python script. Its `outputs/` folder contains the numerical results (CSV) and figure (PDF) used in the paper.
+
+The two experiments use public data from California Housing and NHANES. Each experiment folder contains the code to prepare the data, fit the joint and conditional generative models, and run the downstream regressions. The [Housing](Experiments/Housing/README.md) and [NHANES](Experiments/NHANES/README.md) guides link to the fitting and tuning scripts for each method.
 
 ## Study folders
 
 | Study | Contents |
 | --- | --- |
 | [Simulation 1](<Simulations/Simulation 1/simulation_1.py>) | Failure of coefficient recovery despite convergence in Wasserstein distance |
-| [Simulation 2](<Simulations/Simulation 2/README.md>) | Coefficient error and conditional-mean smoothness |
-| [Simulation 3](<Simulations/Simulation 3/README.md>) | Conditional generation |
-| [Simulation 4](<Simulations/Simulation 4/README.md>) | Calibration |
-| [Simulation 5](<Simulations/Simulation 5/README.md>) | Constrained regression |
+| [Simulation 2](<Simulations/Simulation 2/simulation_2.py>) | Coefficient error and conditional-mean smoothness |
+| [Simulation 3](<Simulations/Simulation 3/simulation_3.py>) | Conditional generation |
+| [Simulation 4](<Simulations/Simulation 4/simulation_4.py>) | Calibration |
+| [Simulation 5](<Simulations/Simulation 5/simulation_5.py>) | Constrained regression |
 | [Housing](Experiments/Housing/README.md) | Median house value and income, with 90 reporting replications |
 | [NHANES](Experiments/NHANES/README.md) | HDL cholesterol and systolic blood pressure, with 180 outcome-specific reporting replications |
 
 ## Running the simulations
 
+Use Python 3.12. Each script lists the packages it needs and the command to install them. The simulations generate their own data.
+
+For example, to reproduce Simulation 1 from the repository root, run
+
+```sh
+python -m pip install numpy==1.26.4 scipy==1.12.0 joblib==1.4.2 matplotlib==3.10.0
+python "Simulations/Simulation 1/simulation_1.py"
+```
+
+A full run replaces the files in [`outputs/`](<Simulations/Simulation 1/outputs/>). To redraw just the figure from the included CSVs, use
+
+```sh
+python "Simulations/Simulation 1/simulation_1.py" --figure-only
+```
+
+The same commands work for Simulations 2–5 with the corresponding script and dependencies. To redraw all five figures, install the dependencies for all five scripts and run `python reproduce.py figures --sim 1 2 3 4 5`.
 
 ## Running the experiments
 
+Run the following commands in PowerShell from either `Experiments/Housing/` or `Experiments/NHANES/`. The paper used separate Python 3.12 environments for CPU and GPU work, with CUDA 12.8 for the GPU fits. Replace the example path with the Python executable in your GPU environment.
 
+```powershell
+python -m pip install -r requirements-cpu.txt
+$env:DOWNSTREAM_GPU_PYTHON = 'C:\path\to\cuda-environment\python.exe'
+& $env:DOWNSTREAM_GPU_PYTHON -m pip install -r requirements-cuda.txt
+$env:DOWNSTREAM_VERIFY = "0"
+```
+
+The repository excludes raw data and archived run logs. Setting `DOWNSTREAM_VERIFY` to `0` skips comparisons with those logs.
+
+### Obtain the data
+
+The [California Housing loader](Experiments/Housing/code/kernels/Simulations/real_data/data.py) uses scikit-learn to download the California Housing dataset into `data/california/` the first time you run the preprocessing step.
+
+The **NHANES** experiment uses 42 public-use XPT files from the six 2007–2018 survey cycles. Place these files in `data/nhanes/` or use the included [download helper](Experiments/NHANES/code/kernels/Simulations/nhanes_design/audit_available_cohort.py) to fetch them from the CDC.
+
+<details>
+<summary>Download the 42 files from the CDC</summary>
+
+Run this command in PowerShell from `Experiments/NHANES/`. It reuses any files already in `data/nhanes/`.
+
+```powershell
+@'
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "code/kernels")
+from Simulations.nhanes_design import audit_available_cohort as nhanes
+
+nhanes.RAW = Path("data/nhanes")
+nhanes.RAW.mkdir(parents=True, exist_ok=True)
+for year, suffix in nhanes.CYCLES:
+    for component in nhanes.COMPONENTS:
+        nhanes.fetch((year, suffix, component))
+'@ | python
+```
+
+</details>
+
+### Prepare the data and fit the models
+
+In either experiment folder, run the following commands to preprocess the data, construct the samples, and fit the models. The tables and figure are saved in `build/`.
+
+```powershell
+python run.py data
+python run.py all
+```
+
+The five analyses cover joint generation (`No remedy/`), conditional generation (`Remedy 1/`), calibration (`Remedy 2/`), and two constrained regressions, spline and GroupSort (`Remedy 3/`). To try a single replication first, run `python run.py case --n 500 --rep 0`.
