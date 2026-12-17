@@ -1,0 +1,17 @@
+build/
+__pycache__/
+*.py[cod]
+*.nbc
+*.nbi
+/.venv*/
+
+
+# Raw datasets
+/Experiments/Housing/data/
+/Experiments/NHANES/data/
+*.xpt
+*.pkz
+
+# Generated logs
+[Ll]ogs/
+*.log

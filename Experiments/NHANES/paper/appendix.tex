@@ -1,0 +1,459 @@
+\section{Additional details for the NHANES experiments}\label{app:nhanes}
+
+This appendix provides the implementation details for the NHANES experiments in \Cref{sec:nhanes}. We describe the sampling and preprocessing, the joint DDPM and conditional generators, the coefficient-estimation and calibration procedures, the Constrained Spline and GroupSort regressions used for Remedy~3, and the evaluation procedure.
+
+
+
+\subsection{Data and sampling}\label{app:nhanes-data}
+
+We use the NHANES 2007--2018 survey cycles, with the cohort construction, variables, and scaling given in \Cref{tab:nhanes-design-settings}. We merge the required files within survey cycle using \texttt{SEQN}, combine the cycles, and retain adults satisfying the analysis restrictions. Within each replication, the training samples are nested across training-sample sizes and use the same participants for both outcomes. The evaluation sample is excluded from the training pool and is reused across training sizes and methods. A separate development sample is reserved for hyperparameter selection and scaling.
+
+% Each fitted generator is reused across synthetic-sample sizes, with a separate synthetic sample drawn at each size. 
+For consistency across comparisons, No remedy, Remedy 2, and Remedy 3 use the same joint-DDPM sample; Remedy 2 modifies the outcomes in that sample. Remedy 1 uses a separate conditional generator fitted to the same real training sample.
+
+\begin{table}[!h]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{0.32\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Setting & Value\\
+\midrule
+Final cohort size & 16,412\\
+Cohort restrictions & Age $\geq20$; BMI in $[18.5,35)$; reported pregnancy excluded; complete analysis variables\\
+$X$ & BMI, waist circumference\\
+$Y$ & HDL cholesterol, systolic blood pressure\\
+$Z$ & Age, sex, race/ethnicity, poverty-income ratio, physical activity, smoking, alcohol consumption, survey cycle\\
+$X,Y$ scaling & Development-sample mean and standard deviation\\
+Continuous $Z$ scaling & Development-sample minimum and range to $[0,1]$\\
+Categorical $Z$ scaling & None\\
+Training-sample sizes & $n\in\{500,2000,8000\}$\\
+Replications & 30 per $n$\\
+Evaluation-sample size & 4,000\\
+Synthetic-sample sizes & $m\in\{n,5n,20n\}$\\
+main-figure synthetic-sample size & $m=20n$\\
+Development-sample size & 4,000\\
+Development splits & 2\\
+\bottomrule
+\end{tabularx}
+\caption{NHANES data and sampling settings.}
+\label{tab:nhanes-design-settings}
+\end{table}
+
+
+
+
+\subsection{Joint DDPM}\label{app:nhanes-implementation}
+
+For each outcome, we fit a joint DDPM to $(X,Y,Z)$. Before fitting, each coordinate is standardized using its training-sample mean and standard deviation, and this standardization is inverted after generation. The noise-prediction network is a fully connected neural network with SiLU activations and a sinusoidal embedding of the diffusion time. The DDPM is trained by Gaussian-noise prediction using Adam and a cosine learning-rate schedule, retaining the final iterate.
+
+To generate a synthetic observation, we draw from a standard Gaussian distribution and apply the usual DDPM reverse process using the posterior mean and posterior variance. After inverting the training standardization, continuous covariates are clipped to their scaled support and each categorical indicator group is projected to the nearest valid encoding. The predictors and outcome are not clipped. \Cref{tab:nhanes-ddpm-settings} gives the numerical settings.
+
+DDPM hyperparameters were selected using held-out energy score between generated and real observations. Selection was based only on distributional accuracy at this generation step, not on the downstream coefficient estimates. The selected hyperparameters were then fixed for the final experiments.
+
+\begin{table}[!h]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Setting & Value\\
+\midrule
+Standardization & Training mean and standard deviation; divisor $n$\\
+Network dimensions & $53\to128\to128\to128\to21$\\
+Hidden activation & SiLU\\
+Time embedding & $\{\sin(2\pi f_jt/199),\cos(2\pi f_jt/199)\}_{j=0}^{15}$\\
+Embedding frequencies & $f_j=\exp\{j\log(1000)/15\}$\\
+Diffusion steps & $200$\\
+Variance schedule & Linear, $10^{-4}$ to $0.02$\\
+Loss & Gaussian-noise prediction MSE\\
+Batch size & $512$\\
+Optimizer & Adam\\
+Learning rate & $0.002$\\
+Weight decay & $0$\\
+Updates & $20{,}000$\\
+Learning-rate schedule & Cosine decay to $0$\\
+Reverse steps & $200$\\
+Continuous $Z$ clipping & $[0,1]$\\
+Categorical $Z$ decoding & Nearest valid indicator encoding\\
+$X,Y$ clipping & None\\
+\bottomrule
+\end{tabular}
+\caption{NHANES joint-DDPM settings.}
+\label{tab:nhanes-ddpm-settings}
+\end{table}
+
+
+\subsection{Conditional generator for Remedy 1}
+
+We construct the conditional generator in two stages. First, we fit the conditional means of BMI, waist circumference, and the outcome given $Z$ using histogram gradient boosting. We use cross-fitting to obtain residuals, so each residual is computed from a regression fitted without that observation. Second, we fit the residual distribution sequentially: the first conditional density network models the BMI residual given $Z$, the second models the waist residual given $Z$ and the BMI residual, and the third models the outcome residual given $Z$ and both predictor residuals.
+
+To generate an observation, we sample $Z$ from the empirical distribution of the training covariates, generate the three residuals sequentially, undo the residual standardization, and add the conditional means fitted on the full training sample. Tables~\ref{tab:nhanes-generator-means-settings} and~\ref{tab:nhanes-conditional-density-settings} give the fitted-model settings.
+
+\begin{table}[!h]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Setting & Value\\
+\midrule
+Implementation & scikit-learn \texttt{HistGradientBoostingRegressor}\\
+Loss & Squared error\\
+Boosting iterations & $300$\\
+Learning rate & $0.03$\\
+Maximum leaves & $15$\\
+Minimum leaf size & $50$\\
+Maximum depth & None\\
+$\ell_2$ penalty & $1$\\
+Bins & $255$\\
+Early stopping & Off\\
+Cross-fitting folds & $5$\\
+\bottomrule
+\end{tabular}
+\caption{NHANES conditional-generator mean-regression settings.}
+\label{tab:nhanes-generator-means-settings}
+\end{table}
+
+\begin{table}[!h]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Setting & Value\\
+\midrule
+BMI network & $18\to64\to64\to15$\\
+Waist network & $19\to64\to64\to15$\\
+Outcome network & $20\to64\to64\to15$\\
+Hidden activation & SiLU\\
+Gaussian components & $5$\\
+Scale parameterization & $0.025+\operatorname{softplus}(a)$\\
+Loss & Negative log likelihood\\
+Optimizer & AdamW\\
+Learning rate & $0.001$\\
+Weight decay & $10^{-4}$\\
+Updates & $4{,}000$\\
+Learning-rate schedule & Cosine decay to $0$\\
+Batch size & $512$\\
+Gradient-norm bound & $5$\\
+Standardization & Fitting-sample mean and standard deviation\\
+\bottomrule
+\end{tabular}
+\caption{NHANES conditional-density network settings.}
+\label{tab:nhanes-conditional-density-settings}
+\end{table}
+
+Mean-regression hyperparameters were selected using held-out prediction error for the mean-regression step, rather than downstream coefficient accuracy. We compared four histogram gradient-boosting specifications. Within each development split, 3,000 observations were used for fitting and 1,000 for validation. For mean-regression selection, the 3,000 fitting observations were further divided into 2,400 fitting observations and 600 validation observations. Validation MSE was averaged across the two development splits. Candidate M2 was selected for BMI, waist circumference, and both outcomes.
+
+Conditional-density hyperparameters were selected using held-out negative log likelihood. Within each development split, we obtained five-fold residuals on the 3,000 fitting observations and fitted the three conditional density networks. The conditional means used to form residuals for the 1,000 validation observations were fitted on all 3,000 fitting observations. Validation negative log likelihood was averaged across the two development splits. Candidate F0 was selected for all three conditional density networks and both outcomes. The selected specifications were then fixed for all final conditional generators. \Cref{tab:nhanes-conditional-selection} gives the selection procedure, and Tables~\ref{tab:nhanes-boosting-search} and~\ref{tab:nhanes-factor-search} give the candidate settings.
+
+\begin{table}[!h]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Setting & Value\\
+\midrule
+Development-sample size & $4{,}000$\\
+Development splits & $2$\\
+Fitting observations per split & $3{,}000$\\
+Validation observations per split & $1{,}000$\\
+Mean-regression fitting observations & $2{,}400$\\
+Mean-regression validation observations & $600$\\
+Mean-regression candidates & $4$\\
+Mean-regression selection criterion & Validation MSE\\
+Selected mean-regression candidate & M2\\
+Conditional-density candidates & $3$\\
+Conditional-density selection criterion & Validation negative log likelihood\\
+Selected conditional-density candidate & F0\\
+\bottomrule
+\end{tabular}
+\caption{NHANES conditional-generator selection settings.}
+\label{tab:nhanes-conditional-selection}
+\end{table}
+
+\begin{table}[!h]
+\centering\small
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Candidate & Rate & Iterations & Leaves & Min. leaf & $\ell_2$\\
+\midrule
+M0 & $0.05$ & $300$ & $31$ & $20$ & $0.0001$\\
+M1 & $0.05$ & $300$ & $15$ & $20$ & $1$\\
+M2 & $0.03$ & $300$ & $15$ & $50$ & $1$\\
+M3 & $0.10$ & $300$ & $31$ & $50$ & $1$\\
+\bottomrule
+\end{tabular}
+\caption{Boosting candidates for the NHANES conditional-generator mean regressions.}
+\label{tab:nhanes-boosting-search}
+\end{table}
+
+\begin{table}[!h]
+\centering\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Candidate & Hidden width & Components & Initial rate & Updates\\
+\midrule
+F0 & $64$ & $5$ & $0.001$ & $4{,}000$\\
+F1 & $128$ & $10$ & $0.001$ & $8{,}000$\\
+F2 & $128$ & $5$ & $0.0005$ & $8{,}000$\\
+\bottomrule
+\end{tabular}
+\caption{Conditional-density candidates for the NHANES conditional generator.}
+\label{tab:nhanes-factor-search}
+\end{table}
+
+\subsection{Coefficient estimation}
+
+For coefficient estimation, we fit the conditional means of BMI, waist circumference, and the outcome given $Z$ separately using scikit-learn's \texttt{HistGradientBoostingRegressor}. We use five-fold cross-fitting, fitting all three conditional means on the other four folds and pooling the resulting out-of-fold residuals. The coefficient vector is then computed by regressing the outcome residuals on the two predictor residuals, using the vector analogue of~\Cref{eq:beta-synthetic}. We use the same procedure for the real training estimate, No remedy, the analysis of Remedy~1, the independent calibration pilot, and the calibrated analysis. Hyperparameters are selected by held-out prediction error rather than downstream coefficient accuracy and are then fixed for the final experiments.
+
+\begin{table}[!h]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Setting & Value\\
+\midrule
+Implementation & \texttt{HistGradientBoostingRegressor}\\
+Loss & Squared error\\
+Boosting iterations & $300$\\
+Learning rate & $0.03$\\
+Maximum leaves & $15$\\
+Minimum leaf size & $50$\\
+$\ell_2$ penalty & $1$\\
+Bins & $255$\\
+Early stopping & Off\\
+Cross-fitting folds & $5$\\
+Target standardization & None beyond the scaling in \Cref{tab:nhanes-design-settings}\\
+\bottomrule
+\end{tabular}
+\caption{NHANES regression settings for coefficient estimation.}
+\label{tab:nhanes-analysis-regression-settings}
+\end{table}
+
+Systolic blood pressure is the mean of the available positive values of \texttt{BPXSY1}, \texttt{BPXSY2}, and \texttt{BPXSY3}, requiring at least one valid reading. Smoking is coded as never, former, or current smoking from \texttt{SMQ020} and \texttt{SMQ040}. Physical activity is the logarithm of one plus leisure MET-hours per week, constructed from the vigorous- and moderate-activity questionnaire items. Alcohol consumption is represented by a drinking-frequency category and alcohol quantity, using the corresponding NHANES questionnaire items for each survey cycle. Sex, race/ethnicity, smoking, alcohol-frequency category, and survey cycle are represented by indicator variables with the first level omitted, giving four continuous and fourteen indicator coordinates in $Z$.
+
+\subsection{Calibration for Remedy 2}
+
+We implement Remedy~2 using the calibration procedure in \Cref{sec:calibration} with $b=0$. For each synthetic sample, we draw an independent pilot from the same joint DDPM, with $m_{\rm cal}=m$, and estimate its coefficient vector using the coefficient-estimation procedure in \Cref{tab:nhanes-analysis-regression-settings}. The calibration target $\widehat\beta_n$ is the coefficient vector estimated from the paired real training sample.
+
+We then apply the calibration map to a copy of the No remedy synthetic sample,
+\[
+Y_i^{\rm cal}
+=
+Y_i+
+X_i^\mathsf T
+\left(
+\widehat\beta_n
+-
+\widehat\beta^{\rm pilot}_{n,m}
+\right).
+\]
+The calibration changes only $Y$. We retain the original $X$, $Z$, observation order, analysis folds, and predictor conditional-mean predictions, refit the outcome regression, and recompute the coefficient vector using the same coefficient-estimation procedure. We do not clip the calibration adjustment or the calibrated outcomes.
+
+\subsection{Constrained regressions for Remedy 3}
+
+For Remedy~3, we analyze the same unadjusted joint-DDPM sample used for No remedy, with the same five cross-fitting folds. We fit the conditional means of BMI, waist circumference, and the outcome separately using either Constrained Spline regressions or constrained GroupSort regressions. Hyperparameters are selected by held-out prediction error, rather than downstream coefficient accuracy, and are fixed before the final experiments. \Cref{app:constrained-selection} gives the selection procedure.
+
+The Constrained Spline regressions use linear hat splines for the four continuous covariates, including their four main effects and all six pairwise interactions, together with main effects for the categorical indicators. No interactions involving categorical indicators are included. The fitted coefficients are bounded in absolute value by $2.5$, and adjacent coefficients involving continuous coordinate $j$ differ by at most $L_j/(4K)$. The final NHANES settings are given in \Cref{tab:nhanes-remedy3-spline}.
+
+\begin{table}[!h]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Target & $K$ & $L_1$ & $L_2$ & $L_3$ & $L_4$\\
+\midrule
+BMI & 2 & 13.179706806 & 11.369938781 & 8.086344700 & 6.196140866\\
+Waist circumference & 2 & 15.128270004 & 12.923713681 & 5.016645813 & 9.030988324\\
+HDL cholesterol & 2 & 12.220752610 & 7.918387809 & 6.833519178 & 11.436289398\\
+Systolic blood pressure & 2 & 57.261919974 & 74.775367602 & 34.110211227 & 21.153566671\\
+\bottomrule
+\end{tabular}
+
+\vspace{0.5em}
+
+\begin{tabular}{@{}ll@{}}
+\toprule
+Setting & Value\\
+\midrule
+Basis dimension & $81$\\
+Adjacent-difference bound & $L_j/(4K)$\\
+Coefficient bound & $2.5$\\
+Ridge penalty & $10^{-6}$\\
+\bottomrule
+\end{tabular}
+\caption{NHANES Constrained Spline settings. The continuous coordinates are age, poverty-income ratio, alcohol quantity, and log leisure MET-hours.}
+\label{tab:nhanes-remedy3-spline}
+\end{table}
+
+The constrained GroupSort regressions use separate scalar-output networks for BMI, waist circumference, and the outcome. Each network uses pairwise GroupSort activations. The first-layer weight rows have Euclidean norm at most one, and the weight rows in every subsequent layer, including the output layer, have absolute sum at most one. The network output is multiplied by $L$ and clipped to $[-2B,2B]$, with $B=40$. We use two independent starts in each cross-fitting fold and retain the start with the smaller training MSE. \Cref{tab:nhanes-remedy3-groupsort} gives the final NHANES settings.
+
+\begin{table}[!h]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Setting & BMI & Waist & HDL & Systolic BP\\
+\midrule
+Hidden layers & $4$ & $4$ & $2$ & $4$\\
+Hidden width & $64$ & $64$ & $64$ & $32$\\
+$L$ & $4$ & $4$ & $4$ & $4$\\
+Bias bound & $32$ & $32$ & $32$ & $16$\\
+Output interval & $[-80,80]$ & $[-80,80]$ & $[-80,80]$ & $[-80,80]$\\
+Optimizer & AdamW & AdamW & AdamW & AdamW\\
+Learning rate & $0.001$ & $0.001$ & $0.003$ & $0.003$\\
+Weight decay & $10^{-4}$ & $0$ & $0$ & $0$\\
+Batch size & $1024$ & $1024$ & $1024$ & $1024$\\
+Maximum updates & $11{,}750$ & $8{,}625$ & $2{,}750$ & $1{,}375$\\
+Automatic stopping & Yes & Yes & Yes & Yes\\
+Independent starts & $2$ & $2$ & $2$ & $2$\\
+Gradient clipping & None & None & None & None\\
+Learning-rate schedule & None & None & None & None\\
+\bottomrule
+\end{tabular}
+\caption{NHANES constrained GroupSort settings.}
+\label{tab:nhanes-remedy3-groupsort}
+
+\end{table}
+
+Automatic stopping checks training MSE every $250$ updates after at least $2{,}000$ updates and stops after $1{,}500$ updates without an improvement exceeding
+\[
+\max\{10^{-8},10^{-4}\operatorname{Var}(V)\},
+\]
+where $V$ is the regression target. The update budgets in \Cref{tab:nhanes-remedy3-groupsort} remain upper limits, so a fit whose budget is below $2{,}000$ updates ends before the stopping rule can trigger. Within each start, we retain the checkpoint with the smallest training MSE, and among the two starts we retain the start with the smaller training MSE. Predictions from either constrained regression are pooled across the five held-out folds and used in the vector residual regression corresponding to~\Cref{eq:beta-regularized}.
+
+\subsection{Calculation of empirical $W_1$ and coefficient MSE}\label{app:nhanes-evaluation}
+
+We evaluate the joint DDPM by comparing fresh generated observations with the held-out real observations using empirical $W_1$. We repeat the transport comparison with independent generated samples and average the resulting distances for each fitted joint DDPM. The same average is used across synthetic-sample sizes because it measures the fitted joint DDPM rather than a particular synthetic sample.
+
+For coefficient accuracy, we compare each synthetic-data coefficient vector with $\widehat\beta_n$ from the paired real training sample and report the mean square difference across replications and both coefficient coordinates. standard errors are computed as described in \Cref{app:experiment-reporting}. \Cref{tab:nhanes-evaluation-settings} gives the numerical evaluation settings.
+
+\begin{table}[!h]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Setting & Value\\
+\midrule
+Generated transport sample & $4{,}000$\\
+Held-out real sample & $4{,}000$\\
+Transport comparisons per fit & $3$\\
+Ground distance & $\|x-x^\prime\|_2+|y-y^\prime|+\|z-z^\prime\|_2$\\
+Empirical weights & Uniform\\
+Transport implementation & POT \texttt{ot.emd2}\\
+Transport solver & Exact network simplex\\
+Maximum solver iterations & $10^6$\\
+Coefficient replications & $30$\\
+main-figure synthetic-sample size & $m=20n$\\
+\bottomrule
+\end{tabular}
+\caption{NHANES empirical $W_1$ and coefficient RMSE settings.}
+\label{tab:nhanes-evaluation-settings}
+\end{table}
+
+
+\subsection{Check for overfitting and data memorization}\label{app:nhanes-memorization}
+Because agreement with the real-data coefficient estimate could result from a generator reproducing its training records, we check for overfitting and data memorization using four diagnostics. First, we compare the DDPM's training and test denoising MSE, measured as the mean squared difference between the Gaussian noise added to a record and the network's predicted noise, averaged over diffusion timesteps. For the conditional generators, we compare training and test MSE between each residual and its predicted conditional mean, using observed preceding residuals as inputs and measuring errors in that factor's training-standardized target units. Second, we compare the empirical $W_1$ distance from the same generated sample to training and held-out real samples of equal size. Third, we use the three-sample statistic of \cite{meehan2020non}, which assesses whether generated records lie systematically closer to training records than held-out real records do. Negative scores indicate copying in this comparison. The conditional generators resample training covariates $Z$ by design, so their full-record $C_T$ scores can also reflect this covariate reuse. Finally, we count generated records that approximately match a training record: every numeric variable must fall within its specified recording-based tolerance, and every categorical coordinate must match exactly. The tolerances are $0.005\,\mathrm{kg/m^2}$ for BMI in 2007--2010 and $0.05\,\mathrm{kg/m^2}$ in 2011--2018, $0.05$ cm for waist circumference, $0.5$ mg/dL for HDL cholesterol, $1/6$ mmHg for mean systolic blood pressure, $0.5$ years for age, $0.005$ for the poverty-income ratio, $0.5$ drinks for alcohol quantity, and $2$ MET-minutes per week for leisure physical activity. We present the results in \Cref{tab:memorization-observed-nhanes}. The conditional generators retain training--test loss gaps so we do not interpret these diagnostics as establishing the absence of memorization.
+
+% \begin{table}[!h]
+% \centering
+% \renewcommand{\arraystretch}{1.15}
+% \begin{tabular}{|r|rr|rr|r|r|}
+% \hline
+% \multicolumn{7}{|c|}{\textbf{Joint DDPM}}\\
+% \hline
+% $n$ & \multicolumn{2}{c|}{Denoising MSE}
+% & \multicolumn{2}{c|}{Empirical $W_1$}
+% & $C_T$ & Approximate matches\\
+% \cline{2-5}
+%  & Training & Test & Training & Test & & \\
+% \hline
+% \multicolumn{7}{|c|}{NHANES: HDL cholesterol}\\
+% \hline
+% 500  & 0.3059 & 0.3195 & 2.0636 & 2.1370 & 0.287 & $0/600{,}000$\\
+% 2000 & 0.2693 & 0.2739 & 2.0789 & 2.0964 & 1.100 & $0/600{,}000$\\
+% 8000 & 0.2623 & 0.2641 & 2.0726 & 2.0763 & 0.892 & $0/600{,}000$\\
+% \hline
+% \multicolumn{7}{|c|}{NHANES: Systolic blood pressure}\\
+% \hline
+% 500  & 0.3065 & 0.3192 & 2.0632 & 2.1380 & 0.351 & $0/600{,}000$\\
+% 2000 & 0.2692 & 0.2738 & 2.0710 & 2.0950 & 1.087 & $0/600{,}000$\\
+% 8000 & 0.2625 & 0.2641 & 2.0681 & 2.0760 & 1.072 & $0/600{,}000$\\
+% \hline
+% \multicolumn{7}{|c|}{\textbf{Conditional generator (Remedy 1)}}\\
+% \hline
+% $n$ & \multicolumn{2}{c|}{Factor MSE}
+% & \multicolumn{2}{c|}{Empirical $W_1$}
+% & $C_T$ & Approximate matches\\
+% \cline{2-5}
+%  & Training & Test & Training & Test & & \\
+% \hline
+% \multicolumn{7}{|c|}{NHANES: HDL cholesterol}\\
+% \hline
+% 500  & 0.5558 & 0.6962 & 1.8203 & 2.1213 & -16.256 & $1/600{,}000$\\
+% 2000 & 0.6325 & 0.6748 & 2.0187 & 2.0943 & -11.014 & $0/600{,}000$\\
+% 8000 & 0.6074 & 0.7202 & 2.0552 & 2.0876 & -7.586 & $1/600{,}000$\\
+% \hline
+% \multicolumn{7}{|c|}{NHANES: Systolic blood pressure}\\
+% \hline
+% 500  & 0.5935 & 0.7295 & 1.8146 & 2.1278 & -16.309 & $0/600{,}000$\\
+% 2000 & 0.6679 & 0.7115 & 2.0147 & 2.0925 & -10.843 & $0/600{,}000$\\
+% 8000 & 0.6382 & 0.7535 & 2.0534 & 2.0856 & -7.459 & $0/600{,}000$\\
+% \hline
+% \end{tabular}
+% \caption{NHANES overfitting and memorization diagnostics for the joint DDPMs and conditional generators. MSE, empirical $W_1$, and $C_T$ are averaged over 30 fitted models at each training size $n$. Each $W_1$ comparison uses 500 observations per side. Approximate-match counts pool 600,000 generated records per row. The two panels measure different prediction tasks, so their MSE levels are not directly comparable.}
+% \label{tab:memorization-observed-nhanes}
+% \end{table}
+
+\begin{table}[!h]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|r|rr|rr|r|r|}
+\hline
+\multicolumn{7}{|c|}{\textbf{Joint DDPM}}\\
+\hline
+$n$ & \multicolumn{2}{c|}{Denoising MSE}
+& \multicolumn{2}{c|}{Empirical $W_1$}
+& $C_T$ & Approximate matches\\
+\cline{2-5}
+ & Training & Test & Training & Test & & \\
+\hline
+\multicolumn{7}{|c|}{NHANES: HDL cholesterol}\\
+\hline
+500 & 0.3059 & 0.3195 & 1.9557 & 1.6353 & 0.287 & $0/600{,}000$\\
+2000 & 0.2693 & 0.2739 & 1.6544 & 1.5739 & 1.100 & $0/600{,}000$\\
+8000 & 0.2623 & 0.2641 & 1.5408 & 1.5523 & 0.892 & $0/600{,}000$\\
+\hline
+\multicolumn{7}{|c|}{NHANES: Systolic blood pressure}\\
+\hline
+500 & 0.3065 & 0.3192 & 1.9564 & 1.6326 & 0.351 & $0/600{,}000$\\
+2000 & 0.2692 & 0.2738 & 1.6480 & 1.5683 & 1.087 & $0/600{,}000$\\
+8000 & 0.2625 & 0.2641 & 1.5368 & 1.5493 & 1.072 & $0/600{,}000$\\
+\hline
+\multicolumn{7}{|c|}{\textbf{Conditional generator (Remedy 1)}}\\
+\hline
+$n$ & \multicolumn{2}{c|}{Denoising MSE}
+& \multicolumn{2}{c|}{Empirical $W_1$}
+& $C_T$ & Approximate matches\\
+\cline{2-5}
+ & Training & Test & Training & Test & & \\
+\hline
+\multicolumn{7}{|c|}{NHANES: HDL cholesterol}\\
+\hline
+500 & 0.4879 & 0.4948 & 2.0343 & 1.7100 & 0.728 & $0/600{,}000$\\
+2000 & 0.4180 & 0.4299 & 1.6991 & 1.6216 & 4.264 & $0/600{,}000$\\
+8000 & 0.4808 & 0.4848 & 1.5766 & 1.5830 & 3.762 & $0/600{,}000$\\
+\hline
+\multicolumn{7}{|c|}{NHANES: Systolic blood pressure}\\
+\hline
+500 & 0.4916 & 0.4949 & 2.0430 & 1.7252 & 1.112 & $0/600{,}000$\\
+2000 & 0.4227 & 0.4319 & 1.7035 & 1.6273 & 4.457 & $0/600{,}000$\\
+8000 & 0.4272 & 0.4285 & 1.5676 & 1.5740 & 3.836 & $0/600{,}000$\\
+\hline
+\end{tabular}
+\caption{NHANES overfitting and memorization diagnostics for the joint DDPMs and conditional generators. MSE, empirical $W_1$, and $C_T$ are averaged over 30 fitted models at each training size $n$. Each $W_1$ comparison uses 500 observations per side. Approximate-match counts pool 600,000 generated records per row. The two panels measure different prediction tasks, so their MSE levels are not directly comparable.}
+\label{tab:memorization-observed-nhanes}
+\end{table}
+
+
+
+
+
+
+
+% For NHANES, we use $0.005\,\mathrm{kg/m^2}$ for BMI in 2007--2010 and $0.05\,\mathrm{kg/m^2}$ in 2011--2018, $0.05$ cm for waist circumference, $0.5$ mg/dL for HDL cholesterol, $1/6$ mmHg for mean systolic blood pressure, $0.5$ years for age, $0.005$ for the poverty-income ratio, $0.5$ drinks for alcohol quantity, and $2$ MET-minutes per week for leisure physical activity.
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

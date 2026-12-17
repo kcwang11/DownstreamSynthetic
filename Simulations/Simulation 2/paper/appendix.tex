@@ -1,0 +1,102 @@
+\subsection{Simulation 2}\label{app:exp-sim2}
+
+We now give the additional details for Simulation~2 that were deferred from the main text. We first specify the real populations used for the different smoothness levels. We then define the corresponding distributions $\widehat P_n$ and explain how their parameters are chosen so that their Wasserstein distance from $P_0$ is at most $r_n=n^{-1/2}$. Finally, we give the values of $n$ and $\alpha$ used to fit the population convergence rates and the sample sizes and replication counts used in the finite-sample experiments.
+
+\subsubsection{$P_0$ for each $\alpha\in\{1/4,1/2,1,2\}$}
+For $\alpha\in\{1/4,1/2,1,2\}$, we use the baseline real population $P_0$ in~\Cref{eq:sim-binary-law}. Under this population,
+\[
+\E_{P_0}[X\mid Z=z]
+=
+\tfrac12\sin(2\pi z),
+\qquad
+\E_{P_0}[Y\mid Z=z]
+=
+\tfrac18\sin(2\pi z)+0.4\cos(2\pi z).
+\]
+These two conditional means have Lipschitz constants $\pi$ and $2\pi\{0.125^2+0.4^2\}^{1/2}=2.63$, respectively. Their second derivatives are bounded by $0.5(2\pi)^2$ and $0.42(2\pi)^2$, so they satisfy the required smoothness for the $\alpha=1$ and $\alpha=2$ cases.
+
+% For $\alpha\in\{1/4,1/2\}$, we instead use rougher real populations. For each $\alpha$, let
+% \[
+% W_\alpha(z)
+% =
+% \sum_{j=0}^{12}
+% 2^{-j\alpha}\sin(2^{j+1}\pi z+1.3j).
+% \]
+% We define
+% \[
+% \E_{P_0}[X\mid Z=z]
+% =
+% c_m W_\alpha(z),
+% \qquad
+% \E_{P_0}[Y\mid X=x,Z=z]
+% =
+% \tfrac14x+c_g W_\alpha(z),
+% \]
+% where
+% \[
+% c_m
+% =
+% \frac{0.5}{\|W_\alpha\|_\infty},
+% \qquad
+% c_g
+% =
+% \frac{0.4}{\|W_\alpha\|_\infty}.
+% \]
+% These choices keep the amplitudes of the two conditional-mean components equal to those in~\Cref{eq:sim-binary-law}. We numerically check the H\"older smoothness by computing
+% \[
+% \sup_{z\neq z'}
+% \frac{|f(z)-f(z')|}{|z-z'|^\alpha}
+% \]
+% over lags $2^{-15}\leq|z-z'|\leq1/2$. The resulting constants for the conditional means of $X$ and $Y$ are $(1.49,1.57)$ for $\alpha=1/4$ and $(2.74,2.88)$ for $\alpha=1/2$.
+
+
+
+\subsubsection{$\widehat P_n$ for each $\alpha\in\{1/4,1/2,1,2\}$}
+
+For $\alpha\in\{1,2\}$, we define
+\[
+\widehat P_n=(1-\delta_n)P_0+\delta_n R,
+\]
+where $R$ draws $Z\sim\operatorname{Unif}[0,1]$, draws $s\in\{-1,1\}$ with probability $1/2$ each independently of $Z$, and sets $X=Y=s$. For the population in~\Cref{eq:sim-binary-law},
+\[
+W_1(P_0,R)\leq0.764 \Longrightarrow
+W_1(P_0,\widehat P_n)\leq0.764\,\delta_n.
+\]
+We therefore set
+\[
+\delta_n=\frac{r_n}{0.764}.
+\]
+
+For $\alpha\in\{1/4,1/2\}$, we define $\widehat P_n$ to be a perturbation of $P_0$ that changes only the $Z$ coordinate. The perturbation has frequency $k_n$ and amplitude $0.7k_n^{-\alpha}$, where $k_n$ is chosen so that
+\[
+W_\infty(P_0,\widehat P_n)\leq r_n=n^{-1/2}.
+\]
+This choice makes the perturbation increasingly oscillatory as $n$ grows while keeping the conditional means uniformly $C^\alpha$.
+
+Concretely, $\widehat P_n$ is the distribution of $(X,Y,Z')$, where $(X,Y,Z)\sim P_0$ and, writing
+\[
+Z=\frac{j+u}{k_n},
+\qquad
+j\in\{0,\ldots,k_n-1\},
+\qquad
+u\in[0,1),
+\]
+we set
+\[
+Z'=\frac{j+F_{X,Y,k_n}^{-1}(u)}{k_n},
+\]
+with
+\[
+F_{x,y,k}(u)
+=
+u+
+\frac{0.7k^{-\alpha}(x+y)\int_0^u\sin(2\pi t)\,dt
++0.49k^{-2\alpha}xy\int_0^u\{\sin^2(2\pi t)-\tfrac12\}\,dt}
+{1+0.245k^{-2\alpha}xy}.
+\]
+We choose $k_n$ to be the smallest integer for which
+\[
+\frac{\max_{x,y}\sup_{u\in[0,1]}|F_{x,y,k_n}(u)-u|}{k_n}
+\leq r_n.
+\]
+We find $k_n$ by bisection over $1\leq k\leq2^{14}$ and evaluate $F_{x,y,k_n}^{-1}$ by linear interpolation on a grid of $4001$ points.

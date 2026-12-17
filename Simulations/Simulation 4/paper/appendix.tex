@@ -1,0 +1,13 @@
+\subsection{Simulation 4}\label{app:exp-sim4}
+
+We now give the implementation details for \Cref{sec:sim4}. Population quantities are evaluated on the common grid of $2^{18}$ midpoints described in \Cref{app:exp-common}, and all coefficient estimates use the two-fold cross-fitted residual-regression analysis described there.
+
+The real-data estimate, pilot estimate, and analysis of the calibrated synthetic sample all use the cross-fitted residual-regression analysis. In~\Cref{eq:calibration-map}, $b$ is estimated from the pilot sample by a prediction-tuned spline regression for $\E_{\widehat P}[X\mid Z]$, with $K\in\{1,2,\ldots,32\}$. Each replication draws new real, pilot, and final synthetic samples.
+
+As described in \Cref{sec:sim4}, each sweep varies one of $n$, $m_{\rm cal}$, and $m$ over $\{2^8,2^{10},\ldots,2^{20}\}$ while fixing the other two at $2^{20}$. The reported slopes are least-squares slopes over $\{2^8,2^{10},\ldots,2^{18}\}$.
+
+
+
+
+
+%-------------------------------------------------------------------------------

@@ -1,0 +1,113 @@
+\section{Selection of constrained-regression settings and standard errors}
+\label{app:constrained-selection}
+
+This section gives the procedures shared by the California Housing and NHANES experiments for selecting the constrained-regression settings and calculating the reported Monte Carlo summaries. The final experiment-specific regression settings are given in their respective appendices.
+
+\subsection{Selection of spline and GroupSort hyperparameters}
+
+
+The Constrained Spline and GroupSort settings were selected using only real development data. Selection minimized held-out prediction MSE separately for each response; downstream coefficient estimates were not used. After selection, the settings were fixed across all final training-sample sizes, synthetic-sample sizes, replications, and cross-fitting folds. The regressions themselves were refitted within each final cross-fitting fold using these fixed settings.
+
+For the Constrained Splines, we selected both the number of spline intervals and a multiplier applied to coordinatewise slope bounds estimated from the development data. To obtain the slope bounds, we first fit boosted conditional-mean regressions to the real development observations. For Housing, each scaled covariate was then varied over a uniform grid while the other covariates were held at combinations of representative quantiles. For NHANES, we instead began from representative observed rows, so the categorical indicators remained valid, and varied one continuous covariate at a time. For response $V$ and continuous coordinate $j$, the resulting development-sample bound was
+\[
+\widehat L_j(V)
+=
+\begin{cases}
+2\displaystyle\max
+\frac{|\Delta\widehat E(V\mid Z)|}{|\Delta Z_j|},
+& \text{Housing},\\[10pt]
+\displaystyle\max\!\left\{
+1,\,
+2\max
+\frac{|\Delta\widehat E(V\mid Z)|}{|\Delta Z_j|}
+\right\},
+& \text{NHANES}.
+\end{cases}
+\]
+Each spline candidate multiplied these bounds by its candidate multiplier. After selecting the candidate by validation MSE, we fixed the final slope vector to the coordinatewise median of the corresponding multiplied development-sample bounds. The final spline settings and slope vectors are reported in the Housing and NHANES experiment appendices.
+
+The GroupSort settings were also selected by held-out prediction MSE before coefficient evaluation. An initial development search selected a network architecture for each response. A second development search held that architecture fixed and compared the Lipschitz bound, learning rate, and weight decay. Candidates were screened before the finalists were compared across the development splits, and the training duration was fixed from the selected development fits. The final GroupSort settings reported in the Housing and NHANES experiment appendices were then used in the completed coefficient experiment without further tuning.
+
+\begin{table}[!h]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Setting & Value\\
+\midrule
+Development splits & $2$\\
+Housing development reserves & $3$\\
+Spline fitting observations per split & $3{,}000$\\
+Spline validation observations per split & $1{,}000$\\
+Spline intervals $K$ & $\{2,4,8\}$\\
+Spline bound multipliers & $\{0.5,1,2,4\}$\\
+Slope-grid points & $31$\\
+Housing representative quantiles & $\{0.25,0.50,0.75\}$\\
+NHANES representative rows & $3$\\
+GroupSort fitting observations & $2{,}400$\\
+GroupSort stopping observations & $600$\\
+GroupSort validation observations & $1{,}000$\\
+GroupSort independent starts & $2$\\
+GroupSort learning rates & $\{0.0003,0.001,0.003\}$\\
+GroupSort weight decays & $\{0,10^{-6},10^{-4},10^{-2}\}$\\
+Housing GroupSort $L$ candidates & $\{16,64,256\}$\\
+NHANES GroupSort $L$ candidates & $\{1,4,16\}$\\
+\bottomrule
+\end{tabular}
+\caption{Development settings used to select the constrained regressions.}
+\label{tab:constrained-selection-settings}
+\end{table}
+
+\subsection{Calculation of Standard Errors}\label{app:experiment-reporting}
+
+For replication $r$, let $e_r$ denote the synthetic coefficient estimate minus the paired real training-sample estimate. For Housing, define
+\[
+q_r=e_r^2,
+\]
+and for NHANES, with its two coefficient coordinates, define
+\[
+q_r
+=
+\frac{e_{r,1}^2+e_{r,2}^2}{2}.
+\]
+The reported coefficient MSE is
+\[
+D
+=
+\frac{1}{R}\sum_{r=1}^R q_r.
+\]
+
+For the final coefficient summaries, the standard error of $D$ is
+\[
+\frac{1}{\sqrt R}
+\left\{
+\frac{1}{R-1}
+\sum_{r=1}^R
+(q_r-D)^2
+\right\}^{1/2}.
+\]
+
+For the final coefficient summaries, the standard error of $D$ is calculated by leaving out one replication at a time. Define
+\[
+D_{(-r)}
+=
+\left(
+\frac{1}{R-1}
+\sum_{\substack{s=1\\s\neq r}}^R q_s
+\right)^{1/2},
+\qquad
+\overline D_{(-)}
+=
+\frac{1}{R}\sum_{r=1}^R D_{(-r)}.
+\]
+The reported standard error is
+\[
+\left\{
+\frac{R-1}{R}
+\sum_{r=1}^R
+\left(
+D_{(-r)}-\overline D_{(-)}
+\right)^2
+\right\}^{1/2}.
+\]
+
+For empirical $W_1$, we first average the repeated transport comparisons for each fitted joint DDPM. We then report the mean of these averages across replications and its standard error, calculated as their sample standard deviation divided by $\sqrt R$.

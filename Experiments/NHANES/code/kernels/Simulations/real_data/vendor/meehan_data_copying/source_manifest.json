@@ -1,0 +1,34 @@
+{
+  "repository": "https://github.com/casey-meehan/data-copying",
+  "commit": "a0ba2db5b42d7f3b1093b44a9d42065f041a98d6",
+  "files": {
+    "data_copying_tests.py": {
+      "url": "https://raw.githubusercontent.com/casey-meehan/data-copying/a0ba2db5b42d7f3b1093b44a9d42065f041a98d6/data_copying_tests.py",
+      "sha256": "b39d9e3a3e0273b56e656b65c692deff88e92f7289052f15e6aa41ee3c32a721"
+    },
+    "baselines.py": {
+      "url": "https://raw.githubusercontent.com/casey-meehan/data-copying/a0ba2db5b42d7f3b1093b44a9d42065f041a98d6/baselines.py",
+      "sha256": "83d74664c6868b7bdaab17a36381a5b0e5125aff642ab9b93532904ca94c3d55"
+    },
+    "moons_experiments.py": {
+      "url": "https://raw.githubusercontent.com/casey-meehan/data-copying/a0ba2db5b42d7f3b1093b44a9d42065f041a98d6/moons_experiments.py",
+      "sha256": "5085aef1a491d9cc5575d7d1c1287fab0636b8ce88fe86586a7f350391fb09ec"
+    },
+    "MNIST_vae_test.py": {
+      "url": "https://raw.githubusercontent.com/casey-meehan/data-copying/a0ba2db5b42d7f3b1093b44a9d42065f041a98d6/MNIST_vae_test.py",
+      "sha256": "365652ae10eb2d7218d676d31757ed083e2ac1371d8240b2ca834513a42f4001"
+    },
+    "BigGan_test.py": {
+      "url": "https://raw.githubusercontent.com/casey-meehan/data-copying/a0ba2db5b42d7f3b1093b44a9d42065f041a98d6/BigGan_test.py",
+      "sha256": "1f4fbcb4f8cf617b8e01fe8fdd0e0ae24fc8d8fc0e0ec0224d494c8dcf0eb378"
+    },
+    "LICENSE": {
+      "url": "https://raw.githubusercontent.com/casey-meehan/data-copying/a0ba2db5b42d7f3b1093b44a9d42065f041a98d6/LICENSE",
+      "sha256": "f5b432e43552f13ed576ae3613fbec213208801f6415a5a0c2f2196274f638e7"
+    },
+    "plot_utils.py": {
+      "url": "https://raw.githubusercontent.com/casey-meehan/data-copying/a0ba2db5b42d7f3b1093b44a9d42065f041a98d6/plot_utils.py",
+      "sha256": "50ae40ff3bb948d0156c83ac899d783d739aff46c96e5b3005105d8e3bec0310"
+    }
+  }
+}

@@ -1,0 +1,71 @@
+\subsection{Simulation 5}\label{sec:sim5}
+
+\Cref{thm:finite-plm} stated that if the real conditional means are sufficiently smooth, then Remedy~3 can smooth out irregular patterns in the generator's conditional means by constraining the downstream regressions. In Simulation 5, we assess this result for $\alpha\in\{1/4,1/2,1,2\}$, using real populations with the corresponding smoothness.
+
+For each $\alpha$, we define a real population whose conditional means are $\alpha$-H\"older. Define $h_\alpha\in C^\alpha([0,1])$ by
+\[
+h_\alpha(z)=
+\begin{cases}
+|2z-1|^\alpha,&\alpha\in\{1/4,1/2,1\},\\
+(2z-1)|2z-1|,&\alpha=2.
+\end{cases}
+\]
+We draw $Z\sim\operatorname{Unif}[0,1]$ and, independently of $Z$, a residual pair $(U_X,U_Y)$ equal to $(1,-1)$ or $(-1,1)$ with equal probability. We also draw a random sign $S$, equal to $1$ or $-1$ with equal probability and independent of $(U_X,U_Y,Z)$. The real population $P_0^{(\alpha)}$ is defined by
+\[
+X=h_\alpha(Z)+U_X+S,\qquad
+Y=h_\alpha(Z)+U_Y+S.
+\]
+Its conditional means are both $h_\alpha(Z)$. The opposite-sign residual pair contributes covariance $-1$, while the shared sign contributes covariance $1$, giving $\beta_0=0$. The synthetic population replaces $S$ in both coordinates with
+\[
+d_k(Z)=\operatorname{sign}\{\sin(2\pi kZ)\},
+\]
+so its observations are
+\[
+\widetilde X=h_\alpha(Z)+U_X+d_k(Z),\qquad
+\widetilde Y=h_\alpha(Z)+U_Y+d_k(Z).
+\]
+As $k$ increases, the synthetic distribution approaches the real population in Wasserstein distance. Appendix~\ref{app:sim5-support} gives the coupling bound.
+
+We use frequencies $k\in\{1,8,64,512,4096\}$, with $m=400{,}000$ synthetic observations and 30 replications at every frequency. In each replication, we apply the 5-Nearest-Neighbor (5-NN) estimator~\Cref{eq:beta-synthetic} and the constrained estimator~\Cref{eq:beta-regularized} to the same synthetic sample. For the 5-NN estimator, we estimate both conditional means using equal-weight 5-NN regression. For the constrained estimator, we fit the piecewise-linear spline class defined in \Cref{app:nn-construction}, using $B=3$, $L=13$, and $C=2$. \Cref{fig:sim5-main} reports the mean coefficient estimates and Wasserstein coupling bounds. \Cref{app:sim5-support} gives the choice of $K$ and the fitting details.
+
+
+% \begin{table}[!ht]
+% \centering\small
+% \setlength{\tabcolsep}{4pt}
+% \begin{tabular}{|llrrrrr|}
+% \hline
+% & & \multicolumn{5}{c|}{Frequency $k$}\\
+% \cline{3-7}
+% $\alpha$ & Quantity & 1 & 8 & 64 & 512 & 4096\\
+% \hline
+% $1/4$ & $W_1$ bound & 0.634263 & 0.112579 & 0.016283 & 0.002200 & 0.000287\\
+%       & 5-NN & $-0.999971$ & $-0.999646$ & $-0.996971$ & $-0.976468$ & $-0.825328$\\
+%       & Constrained & $-0.596010$ & $-0.015442$ & $-0.001231$ & $-0.000124$ & $-0.000006$\\
+% \hline
+% $1/2$ & $W_1$ bound & 0.813533 & 0.142304 & 0.018913 & 0.002414 & 0.000304\\
+%       & 5-NN & $-0.999965$ & $-0.999652$ & $-0.997007$ & $-0.976392$ & $-0.825912$\\
+%       & Constrained & $-0.597490$ & $-0.013220$ & $-0.000508$ & $-0.000047$ & $0.000021$\\
+% \hline
+% $1$   & $W_1$ bound & 0.916667 & 0.156250 & 0.019531 & 0.002441 & 0.000305\\
+%       & 5-NN & $-0.999974$ & $-0.999667$ & $-0.997022$ & $-0.976307$ & $-0.825564$\\
+%       & Constrained & $-0.948825$ & $-0.424402$ & $-0.001692$ & $-0.000010$ & $-0.000017$\\
+% \hline
+% $2$   & $W_1$ bound & 0.916667 & 0.156250 & 0.019531 & 0.002441 & 0.000305\\
+%       & 5-NN & $-0.999975$ & $-0.999648$ & $-0.997011$ & $-0.976307$ & $-0.825342$\\
+%       & Constrained & $-0.862787$ & $-0.028390$ & $-0.000493$ & $-0.000009$ & $0.000016$\\
+% \hline
+% \end{tabular}
+% \caption{Simulation 5 - Wasserstein coupling bounds and mean coefficient estimates. For each $\alpha$, ``$W_1$ bound'' gives an upper bound on $W_1(P_k^{(\alpha)},P_0^{(\alpha)})$, while ``5-NN'' and ``Constrained'' give the corresponding mean coefficient estimates. The real coefficient is $0$; the synthetic coefficient is $-1$ at every frequency.}
+% \label{fig:sim5-main}
+% \end{table}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth]{figures/sim5_combined_bound.pdf}
+    \caption{Simulation 5 - Mean estimated $\widetilde\beta$ against the upper bound on $W_1(P_k^{(\alpha)},P_0^{(\alpha)})$ under ``5-NN'' and ``Constrained Spline'' regressions.}
+    \label{fig:sim5-main}
+\end{figure}
+
+
+\Cref{fig:sim5-main} shows that even when the generator introduces a genuine pattern in the synthetic data and a sufficiently adaptive regression learns this pattern, affecting the downstream coefficient estimate, using a constrained regression instead can recover the real coefficient, consistent with Remedy~3 and \Cref{thm:finite-plm}. We also note that greater smoothness of the real conditional means allows stronger restrictions on the fitted regressions, helping prevent them from following the generator's irregular patterns.

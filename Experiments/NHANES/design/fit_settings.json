@@ -1,0 +1,876 @@
+{
+  "groups": {
+    "g1_n500": {
+      "conditional": {
+        "z_config": {
+          "width": 64,
+          "dropout": 0.1,
+          "weight_decay": 0.001,
+          "lr": 0.001,
+          "horizon": 4000,
+          "steps": 200,
+          "marginal": true
+        },
+        "z_updates": 500,
+        "response_config": {
+          "width": 64,
+          "dropout": 0.5,
+          "weight_decay": 0.1,
+          "lr": 0.001,
+          "horizon": 4000,
+          "steps": 200,
+          "marginal": false
+        },
+        "response_updates": 500,
+        "family": "white"
+      },
+      "means": [
+        {
+          "max_iter": 300,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 50,
+          "l2_regularization": 10.0
+        },
+        {
+          "max_iter": 300,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 50,
+          "l2_regularization": 10.0
+        },
+        {
+          "max_iter": 300,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 50,
+          "l2_regularization": 10.0
+        }
+      ],
+      "nuisance": [
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        },
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        },
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        }
+      ],
+      "joint": {
+        "config": {
+          "name": "dropout_0175_long",
+          "width": 128,
+          "dropout": 0.175,
+          "weight_decay": 0.0,
+          "optimizer": "Adam",
+          "lr": 0.002,
+          "horizon": 40000,
+          "checkpoints": [
+            500,
+            1000,
+            2000,
+            4000,
+            8000,
+            12000,
+            20000,
+            30000,
+            40000
+          ]
+        },
+        "updates": 40000
+      },
+      "spline": [
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            13.179706805672266,
+            11.36993878139971,
+            8.086344699626862,
+            6.196140865658759
+          ]
+        },
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            15.128270004236416,
+            12.923713680693435,
+            5.016645812882032,
+            9.03098832364708
+          ]
+        },
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            12.220752609683025,
+            7.918387809423578,
+            6.833519178040355,
+            11.436289397880222
+          ]
+        }
+      ]
+    },
+    "g1_n2000": {
+      "conditional": {
+        "z_config": {
+          "width": 64,
+          "dropout": 0.3,
+          "weight_decay": 0.01,
+          "lr": 0.001,
+          "horizon": 4000,
+          "steps": 200,
+          "marginal": true
+        },
+        "z_updates": 500,
+        "response_config": {
+          "width": 64,
+          "dropout": 0.1,
+          "weight_decay": 0.001,
+          "lr": 0.001,
+          "horizon": 4000,
+          "steps": 200,
+          "marginal": false
+        },
+        "response_updates": 3000,
+        "family": "standard"
+      },
+      "means": [
+        {
+          "max_iter": 300,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 50,
+          "l2_regularization": 10.0
+        },
+        {
+          "max_iter": 300,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 50,
+          "l2_regularization": 10.0
+        },
+        {
+          "max_iter": 300,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 50,
+          "l2_regularization": 10.0
+        }
+      ],
+      "nuisance": [
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        },
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        },
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        }
+      ],
+      "joint": {
+        "config": {
+          "name": "dropout_005_long",
+          "width": 128,
+          "dropout": 0.05,
+          "weight_decay": 0.0,
+          "optimizer": "Adam",
+          "lr": 0.002,
+          "horizon": 40000,
+          "checkpoints": [
+            500,
+            1000,
+            2000,
+            4000,
+            8000,
+            12000,
+            20000,
+            30000,
+            40000
+          ]
+        },
+        "updates": 40000
+      },
+      "spline": [
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            13.179706805672266,
+            11.36993878139971,
+            8.086344699626862,
+            6.196140865658759
+          ]
+        },
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            15.128270004236416,
+            12.923713680693435,
+            5.016645812882032,
+            9.03098832364708
+          ]
+        },
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            12.220752609683025,
+            7.918387809423578,
+            6.833519178040355,
+            11.436289397880222
+          ]
+        }
+      ]
+    },
+    "g1_n8000": {
+      "conditional": {
+        "z_config": {
+          "width": 64,
+          "dropout": 0.1,
+          "weight_decay": 0.001,
+          "lr": 0.001,
+          "horizon": 4000,
+          "steps": 200,
+          "marginal": true
+        },
+        "z_updates": 4000,
+        "response_config": {
+          "width": 64,
+          "dropout": 0.1,
+          "weight_decay": 0.001,
+          "lr": 0.001,
+          "horizon": 4000,
+          "steps": 200,
+          "marginal": false
+        },
+        "response_updates": 4000,
+        "family": "white"
+      },
+      "means": [
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        },
+        {
+          "max_iter": 300,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 200,
+          "l2_regularization": 10.0
+        },
+        {
+          "max_iter": 300,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 200,
+          "l2_regularization": 10.0
+        }
+      ],
+      "nuisance": [
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        },
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        },
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        }
+      ],
+      "joint": {
+        "config": {
+          "width": 128,
+          "lr": 0.002,
+          "updates": 20000
+        }
+      },
+      "spline": [
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            13.179706805672266,
+            11.36993878139971,
+            8.086344699626862,
+            6.196140865658759
+          ]
+        },
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            15.128270004236416,
+            12.923713680693435,
+            5.016645812882032,
+            9.03098832364708
+          ]
+        },
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            12.220752609683025,
+            7.918387809423578,
+            6.833519178040355,
+            11.436289397880222
+          ]
+        }
+      ]
+    },
+    "g2_n500": {
+      "conditional": {
+        "z_config": {
+          "width": 64,
+          "dropout": 0.1,
+          "weight_decay": 0.001,
+          "lr": 0.001,
+          "horizon": 4000,
+          "steps": 200,
+          "marginal": true
+        },
+        "z_updates": 500,
+        "response_config": {
+          "width": 64,
+          "dropout": 0.5,
+          "weight_decay": 0.1,
+          "lr": 0.001,
+          "horizon": 4000,
+          "steps": 200,
+          "marginal": false
+        },
+        "response_updates": 250,
+        "family": "white"
+      },
+      "means": [
+        {
+          "max_iter": 300,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 50,
+          "l2_regularization": 10.0
+        },
+        {
+          "max_iter": 300,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 50,
+          "l2_regularization": 10.0
+        },
+        {
+          "max_iter": 300,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 50,
+          "l2_regularization": 10.0
+        }
+      ],
+      "nuisance": [
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        },
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        },
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        }
+      ],
+      "joint": {
+        "config": {
+          "name": "dropout_0175_long",
+          "width": 128,
+          "dropout": 0.175,
+          "weight_decay": 0.0,
+          "optimizer": "Adam",
+          "lr": 0.002,
+          "horizon": 40000,
+          "checkpoints": [
+            500,
+            1000,
+            2000,
+            4000,
+            8000,
+            12000,
+            20000,
+            30000,
+            40000
+          ]
+        },
+        "updates": 40000
+      },
+      "spline": [
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            13.179706805672266,
+            11.36993878139971,
+            8.086344699626862,
+            6.196140865658759
+          ]
+        },
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            15.128270004236416,
+            12.923713680693435,
+            5.016645812882032,
+            9.03098832364708
+          ]
+        },
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            57.261919973745016,
+            74.77536760217319,
+            34.1102112271653,
+            21.15356667143379
+          ]
+        }
+      ]
+    },
+    "g2_n2000": {
+      "conditional": {
+        "z_config": {
+          "width": 64,
+          "dropout": 0.3,
+          "weight_decay": 0.01,
+          "lr": 0.001,
+          "horizon": 4000,
+          "steps": 200,
+          "marginal": true
+        },
+        "z_updates": 500,
+        "response_config": {
+          "width": 64,
+          "dropout": 0.1,
+          "weight_decay": 0.001,
+          "lr": 0.001,
+          "horizon": 4000,
+          "steps": 200,
+          "marginal": false
+        },
+        "response_updates": 2000,
+        "family": "standard"
+      },
+      "means": [
+        {
+          "max_iter": 300,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 50,
+          "l2_regularization": 10.0
+        },
+        {
+          "max_iter": 300,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 50,
+          "l2_regularization": 10.0
+        },
+        {
+          "max_iter": 300,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 50,
+          "l2_regularization": 10.0
+        }
+      ],
+      "nuisance": [
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        },
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        },
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        }
+      ],
+      "joint": {
+        "config": {
+          "name": "dropout_005_long",
+          "width": 128,
+          "dropout": 0.05,
+          "weight_decay": 0.0,
+          "optimizer": "Adam",
+          "lr": 0.002,
+          "horizon": 40000,
+          "checkpoints": [
+            500,
+            1000,
+            2000,
+            4000,
+            8000,
+            12000,
+            20000,
+            30000,
+            40000
+          ]
+        },
+        "updates": 40000
+      },
+      "spline": [
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            13.179706805672266,
+            11.36993878139971,
+            8.086344699626862,
+            6.196140865658759
+          ]
+        },
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            15.128270004236416,
+            12.923713680693435,
+            5.016645812882032,
+            9.03098832364708
+          ]
+        },
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            57.261919973745016,
+            74.77536760217319,
+            34.1102112271653,
+            21.15356667143379
+          ]
+        }
+      ]
+    },
+    "g2_n8000": {
+      "conditional": {
+        "z_config": {
+          "width": 64,
+          "dropout": 0.1,
+          "weight_decay": 0.001,
+          "lr": 0.001,
+          "horizon": 4000,
+          "steps": 200,
+          "marginal": true
+        },
+        "z_updates": 4000,
+        "response_config": {
+          "width": 64,
+          "dropout": 0.1,
+          "weight_decay": 0.001,
+          "lr": 0.001,
+          "horizon": 4000,
+          "steps": 200,
+          "marginal": false
+        },
+        "response_updates": 4000,
+        "family": "standard"
+      },
+      "means": [
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        },
+        {
+          "max_iter": 300,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 200,
+          "l2_regularization": 10.0
+        },
+        {
+          "max_iter": 300,
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 7,
+          "min_samples_leaf": 200,
+          "l2_regularization": 10.0
+        }
+      ],
+      "nuisance": [
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        },
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        },
+        {
+          "learning_rate": 0.03,
+          "max_leaf_nodes": 15,
+          "min_samples_leaf": 50,
+          "l2_regularization": 1.0,
+          "max_iter": 300
+        }
+      ],
+      "joint": {
+        "config": {
+          "width": 128,
+          "lr": 0.002,
+          "updates": 20000
+        }
+      },
+      "spline": [
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            13.179706805672266,
+            11.36993878139971,
+            8.086344699626862,
+            6.196140865658759
+          ]
+        },
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            15.128270004236416,
+            12.923713680693435,
+            5.016645812882032,
+            9.03098832364708
+          ]
+        },
+        {
+          "dataset": "nhanes",
+          "intervals": 2,
+          "bounds": [
+            57.261919973745016,
+            74.77536760217319,
+            34.1102112271653,
+            21.15356667143379
+          ]
+        }
+      ]
+    }
+  },
+  "groupsort": {
+    "bmi": {
+      "config": {
+        "depth": 4,
+        "width": 64,
+        "L": 4.0,
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "batch_size": 1024
+      },
+      "frozen_updates": 11750,
+      "automatic": true
+    },
+    "waist": {
+      "config": {
+        "depth": 4,
+        "width": 64,
+        "L": 4.0,
+        "lr": 0.001,
+        "weight_decay": 0.0,
+        "batch_size": 1024
+      },
+      "frozen_updates": 8625,
+      "automatic": true
+    },
+    "hdl": {
+      "config": {
+        "depth": 2,
+        "width": 64,
+        "L": 4.0,
+        "lr": 0.003,
+        "weight_decay": 0.0,
+        "batch_size": 1024
+      },
+      "frozen_updates": 2750,
+      "automatic": true
+    },
+    "sbp": {
+      "config": {
+        "depth": 4,
+        "width": 32,
+        "L": 4.0,
+        "lr": 0.003,
+        "weight_decay": 0.0,
+        "batch_size": 1024
+      },
+      "frozen_updates": 1375,
+      "automatic": true
+    }
+  },
+  "mixed_devices": {
+    "nhanes_o0_n2000_r27_m40000": {
+      "0/0/0": "cpu",
+      "0/0/1": "cuda",
+      "0/1/0": "cuda",
+      "0/1/1": "cuda",
+      "0/2/0": "cuda",
+      "0/2/1": "cuda",
+      "1/0/0": "cuda",
+      "1/0/1": "cuda",
+      "1/1/0": "cuda",
+      "1/1/1": "cuda",
+      "1/2/0": "cuda",
+      "1/2/1": "cuda",
+      "2/0/0": "cuda",
+      "2/0/1": "cuda",
+      "2/1/0": "cuda",
+      "2/1/1": "cuda",
+      "2/2/0": "cuda",
+      "2/2/1": "cuda",
+      "3/0/0": "cuda",
+      "3/0/1": "cuda",
+      "3/1/0": "cuda",
+      "3/1/1": "cuda",
+      "3/2/0": "cuda",
+      "3/2/1": "cuda",
+      "4/0/0": "cuda",
+      "4/0/1": "cuda",
+      "4/1/0": "cuda",
+      "4/1/1": "cuda",
+      "4/2/0": "cuda",
+      "4/2/1": "cuda"
+    },
+    "nhanes_o1_n500_r27_m10000": {
+      "0/0/0": "cpu",
+      "0/0/1": "cuda",
+      "0/1/0": "cuda",
+      "0/1/1": "cuda",
+      "0/2/0": "cuda",
+      "0/2/1": "cuda",
+      "1/0/0": "cuda",
+      "1/0/1": "cuda",
+      "1/1/0": "cuda",
+      "1/1/1": "cuda",
+      "1/2/0": "cuda",
+      "1/2/1": "cuda",
+      "2/0/0": "cuda",
+      "2/0/1": "cuda",
+      "2/1/0": "cuda",
+      "2/1/1": "cuda",
+      "2/2/0": "cuda",
+      "2/2/1": "cuda",
+      "3/0/0": "cuda",
+      "3/0/1": "cuda",
+      "3/1/0": "cuda",
+      "3/1/1": "cuda",
+      "3/2/0": "cuda",
+      "3/2/1": "cuda",
+      "4/0/0": "cuda",
+      "4/0/1": "cuda",
+      "4/1/0": "cuda",
+      "4/1/1": "cuda",
+      "4/2/0": "cuda",
+      "4/2/1": "cuda"
+    },
+    "nhanes_o1_n2000_r27_m40000": {
+      "0/0/0": "cpu",
+      "0/0/1": "cpu",
+      "0/1/0": "cuda",
+      "0/1/1": "cuda",
+      "0/2/0": "cuda",
+      "0/2/1": "cuda",
+      "1/0/0": "cuda",
+      "1/0/1": "cuda",
+      "1/1/0": "cuda",
+      "1/1/1": "cuda",
+      "1/2/0": "cuda",
+      "1/2/1": "cuda",
+      "2/0/0": "cuda",
+      "2/0/1": "cuda",
+      "2/1/0": "cuda",
+      "2/1/1": "cuda",
+      "2/2/0": "cuda",
+      "2/2/1": "cuda",
+      "3/0/0": "cuda",
+      "3/0/1": "cuda",
+      "3/1/0": "cuda",
+      "3/1/1": "cuda",
+      "3/2/0": "cuda",
+      "3/2/1": "cuda",
+      "4/0/0": "cuda",
+      "4/0/1": "cuda",
+      "4/1/0": "cuda",
+      "4/1/1": "cuda",
+      "4/2/0": "cuda",
+      "4/2/1": "cuda"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+\subsection{Common implementation details}\label{app:exp-common}
+
+This section provides implementation details shared across the simulations. We first describe how the population quantities, conditional Wasserstein distances, and Gaussian-kernel MMDs are computed. We then describe the common two-fold cross-fitted estimators, including the spline basis, tuning of the unconstrained regressions, and the constrained regressions used for Remedy~3.
+
+We calculate the population quantities numerically as follows. For a law $R$ on $\{-1,1\}^2\times[0,1]$, we store the four densities $R(X=x,Y=y,Z\in dz)/dz$ at the $2^{18}$ midpoints of a uniform grid of $[0,1]$. Summation over this grid gives the $Z$ marginal, the conditional means $\E_R[X\mid Z]$, $\E_R[Y\mid Z]$ and $\E_R[Y\mid X,Z]$, the conditional covariance of $(X,Y)$ given $Z$, the residual predictor variance $\E_R[(X-\E_R[X\mid Z])^2]$, and $\beta(R)$. Total variation is half the integrated sum of absolute density differences.
+
+
+When computing conditional Wasserstein distances, we use the following procedure. The distance in~\Cref{eq:conditional-distance} is computed pointwise on the four-point space of $(X,Y)$. With ground cost $|x-x'|+|y-y'|$, the points $(1,1),(1,-1),(-1,-1),(-1,1)$ form a cycle with edges of length two. If $S_1,\ldots,S_4$ are the cumulative signed mass differences around this cycle, the optimal transport cost is $2\min_c\sum_{i=1}^4|S_i-c|$, attained at a median of the $S_i$.
+
+
+We calculate MMDs as follows. With $k(u,v)=\exp(-\|u-v\|^2/2)$ on the raw coordinates $(x,y,z)$, the squared MMD is a sum over the sixteen pairs of $(X,Y)$ values. Each term is a double integral of the density differences against the Gaussian kernel in $z$; we evaluate it exactly on the grid by fast Fourier transform convolution.
+
+For laws $P$ and $Q$ on $\{-1,1\}^2\times[0,1]$, we compute total variation as
+\[
+\TV(P,Q)
+=
+\frac12
+\sum_{x,y\in\{-1,1\}}
+\int_0^1
+|p(x,y,z)-q(x,y,z)|\,dz,
+\]
+where $p$ and $q$ are the corresponding joint densities with respect to counting measure on $(X,Y)$ and Lebesgue measure on $Z$. We evaluate the integral on the same uniform grid of $2^{18}$ points used for the other population calculations.
+
+
+All simulation estimators use two-fold cross-fitting as in~\Cref{eq:beta-synthetic}, pooling the residual products across the two folds. Except for the 5-NN estimator in Simulation~5, the conditional-mean regressions use continuous piecewise-linear splines in the hat basis on $K$ equal intervals of $[0,1]$, as defined in \Cref{app:nn-construction}. Unconstrained fits use least squares with a relative ridge of $10^{-10}$. For the unconstrained analysis, $K$ is chosen separately for each regression by squared prediction error on a random $20\%$ hold-out from the training fold, over $K\in\{1,2,4,\ldots,1024\}$ subject to $K$ being at most one fifth of the training-sample size. For the constrained regression, adjacent knot values are restricted to differ by at most $2LK^{-\min(\alpha,1)}$. Reparameterizing by the first knot value and the $K$ adjacent differences converts these restrictions to box constraints, and the resulting least-squares problem is solved with \texttt{scipy.optimize.lsq\_linear}. The constrained regressions in Simulation~5 additionally impose the bound $\|f\|_\infty\leq2B$ used in \textbf{\Cref{ass:A10}}, with $B=3$, and are fitted by ADMM as described in Appendix~\ref{app:sim5-support}. The number of spline intervals $K$ is chosen following~\Cref{eq:Kchoice} with unit constants, rounded up and constrained to be at least $2$. For $\alpha\geq1$, the population calculations instead use $K=512$ with the fixed Lipschitz bound $2L$.
+
+
+\begin{equation}\label{eq:Kchoice}
+K_{n,m}\asymp
+\begin{cases}
+\min\!\left\{r_n^{-1/(1+\alpha)},(m/\log m)^{1/(2\alpha+d_Z)}\right\},&0<\alpha<1,\\[4pt]
+(m/\log m)^{1/(2\alpha+d_Z)},&\alpha\geq1.
+\end{cases}
+\end{equation}
+
+%-------------------------------------------------------------------------------
