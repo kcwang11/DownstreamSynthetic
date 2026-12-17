@@ -17,7 +17,7 @@ We estimate the association between median income and median house value after a
 | File | Contents |
 | --- | --- |
 | [Figure](results/housing_remedy_mse.pdf) | Coefficient error and held-out Wasserstein distance. |
-| [Coefficients](results/coefficients.csv) | One row per replication. `beta_real` is the estimate from the real training sample. The next five columns give the synthetic estimates. The last column gives the joint generator's held-out distance. |
+| [Coefficients](results/coefficients.csv) | Numeric results for each replicate. `beta_real` is the estimate from the real training sample, the ground truth is not known. The next five columns give each of the the synthetic estimates under no remedy, remedy 1, remedy 2, remedy 3 with the constrained spline, and remedy 3 with the constrained NN. The last column gives the joint generator's held-out distance. |
 | [Figure data](results/figure_data.csv) | Means, standard errors and 95% intervals for the 18 plotted points. |
 | [Appendix diagnostics](results/appendix_diagnostics.csv) | Training and test losses, Wasserstein distances and copying diagnostics by generator and sample size. |
 
@@ -25,7 +25,7 @@ The coefficient error is the squared difference from the real training estimate,
 
 ## Requirements
 
-Run these commands in PowerShell from `Experiments/Housing/`. The study used separate Python environments for CPU and GPU work.
+Run these commands in PowerShell from `Experiments/Housing/`. The study can use separate Python environments for CPU and GPU work.
 
 ### CPU environment
 
