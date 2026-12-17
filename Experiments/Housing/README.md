@@ -3,11 +3,13 @@
 ```text
 Housing/
 ├── code/          Code for running the parameter selection, model fitting, synthetic data generation, regression, and diagnostics.
+│   ├── generative_models/
+│   ├── regressions/
+│   └── settings.json  Model settings, search grids, random seeds and device choices.
 ├── data/          Download and preprocessing scripts, plus saved sample splits.
 ├── outputs/       Paper figure, estimates for each replication and diagnostic tables.
 ├── README.md      Setup instructions and links to each method.
-├── run.py         Helper script to run components of the study from this folder.
-└── settings.json  Model settings, search grids, random seeds and device choices.
+└── run.py         Helper script to run components of the study from this folder.
 ```
 
 We estimate the association between median income and median house value after adjusting for latitude, longitude and median house age. Each of the three training sizes (500, 2,000 and 8,000) has 30 replications. The synthetic sample size is 20 times the training size.
@@ -83,7 +85,7 @@ The baseline, calibration and both constrained regressions share the same joint 
 
 ## Refit the study
 
-The [runner](run.py) uses the recorded seeds, device choices and settings in [settings.json](settings.json). After setting up [both environments](#requirements), run
+The [runner](run.py) uses the recorded seeds, device choices and settings in [`code/settings.json`](code/settings.json). After setting up [both environments](#requirements), run
 
 ```powershell
 python run.py data

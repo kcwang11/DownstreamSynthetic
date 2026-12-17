@@ -93,7 +93,7 @@ def write(path, value):
 
 @lru_cache(None)
 def _settings():
-    return read(ROOT / "settings.json")
+    return read(ROOT / "code" / "settings.json")
 
 
 def settings(key):
