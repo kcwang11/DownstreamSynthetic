@@ -17,14 +17,13 @@ We estimate the association between median income and median house value, adjust
 
 You’ll need Python 3.12 and, for the full experiment, an NVIDIA GPU with a CUDA 12.8-compatible driver. The original study used Python 3.12.3 for CPU work and 3.12.15 for GPU work.
 
-Open PowerShell in `Experiments/Housing/`. Run the following commands in order in the same window.
+Open PowerShell in `Experiments/Housing/`. Complete steps 1 and 2 once. For each subsequent run, start at step 3.
 
 ### 1. Set up Python for data preparation, regression and plotting
 
 ```powershell
 py -3.12 -m venv .venv-cpu
-.\.venv-cpu\Scripts\Activate.ps1
-python -m pip install `
+.\.venv-cpu\Scripts\python.exe -m pip install `
     numpy==1.26.4 scipy==1.12.0 joblib==1.4.2 matplotlib==3.10.0 `
     numba==0.65.0 threadpoolctl==3.5.0 POT==0.9.7.post1 torch==2.4.1 `
     scikit-learn==1.6.1 pandas==2.2.3 llvmlite==0.47.0 fonttools==4.55.3 `
@@ -37,7 +36,7 @@ python -m pip install `
 Run the following command to rebuild the PDF and `figure_data.csv` from the included [coefficient estimates](outputs/coefficients.csv). You can skip the remaining steps.
 
 ```powershell
-python run.py figure
+.\.venv-cpu\Scripts\python.exe run.py figure
 ```
 
 </details>
@@ -48,8 +47,7 @@ Create a second Python environment for the GPU packages. [`run.py`](run.py) will
 
 ```powershell
 py -3.12 -m venv .venv-gpu
-$env:DOWNSTREAM_GPU_PYTHON = "$PWD\.venv-gpu\Scripts\python.exe"
-& $env:DOWNSTREAM_GPU_PYTHON -m pip install `
+.\.venv-gpu\Scripts\python.exe -m pip install `
     --extra-index-url https://download.pytorch.org/whl/cu128 `
     torch==2.11.0+cu128 numpy==2.5.4 scipy==1.18.1 scikit-learn==1.9.1 `
     pandas==3.1.0 joblib==1.6.0 threadpoolctl==3.7.0
@@ -57,11 +55,15 @@ $env:DOWNSTREAM_GPU_PYTHON = "$PWD\.venv-gpu\Scripts\python.exe"
 
 ### 3. Run all 90 replications
 
-This command replaces the four files in [`outputs/`](#outputs). It downloads and prepares the data as needed, fits both generators, runs all five regression methods and checks the diagnostics against the paper. It uses the saved settings, so you can skip parameter selection.
+Run these three lines together in `Experiments/Housing/`. They select the CPU and GPU environments and start the experiment. The full run replaces the four files in [`outputs/`](#outputs).
 
 ```powershell
+.\.venv-cpu\Scripts\Activate.ps1
+$env:DOWNSTREAM_GPU_PYTHON = "$PWD\.venv-gpu\Scripts\python.exe"
 python run.py all
 ```
+
+The script downloads and prepares the data as needed, fits both generators, runs all five regression methods and checks the diagnostics against the paper. It uses the saved settings, so you can skip parameter selection.
 
 ### 4. View the results
 
@@ -70,20 +72,9 @@ When the run finishes, open [`outputs/housing_remedy_mse.pdf`](outputs/housing_r
 ### Optional commands
 
 <details>
-<summary>Run the experiment again in a new PowerShell window</summary>
-
-Open PowerShell in `Experiments/Housing/` and reuse the environments you created in steps 1 and 2.
-
-```powershell
-.\.venv-cpu\Scripts\Activate.ps1
-$env:DOWNSTREAM_GPU_PYTHON = "$PWD\.venv-gpu\Scripts\python.exe"
-python run.py all
-```
-
-</details>
-
-<details>
 <summary>Optional commands for individual steps</summary>
+
+To run a single step, use the first two lines of step 3, then choose a command below.
 
 | Task | Command |
 | --- | --- |
