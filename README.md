@@ -59,8 +59,9 @@ The repository is organized to have one folder per study, containing all materia
 | [Simulation 3](<Simulations/Simulation 3/>) | Remedy 1 — Conditional generation. |
 | [Simulation 4](<Simulations/Simulation 4/>) | Remedy 2 — Calibration. |
 | [Simulation 5](<Simulations/Simulation 5/>) | Remedy 3 — Constrained regression. |
-| [Housing](Experiments/Housing/README.md) | Median house value and income experiment |
-| [NHANES](Experiments/NHANES/README.md) | HDL cholesterol and systolic blood pressure experiment |
+| [Housing](Experiments/Housing/) | Median house value and income experiment. |
+| [NHANES](Experiments/NHANES/) | HDL cholesterol and systolic blood pressure experiment. |
+| [reproduce.py](reproduce.py) | Helper script for running studies. |
 
 
 Each simulation may be run independently from the Python script in its folder. Its `outputs/` folder contains the numerical results (CSV) and figure (PDF) used in the paper.
