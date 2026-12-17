@@ -2,9 +2,11 @@
 
 This repository contains the five simulations and two experiments reported in [Semiparametric Regression with Synthetic Data](https://arxiv.org/abs/2612.23804). Each study has its own self-contained folder.
 
-Each simulation runs independently from a single Python script. Its `outputs/` folder contains the numerical results (CSV) and figure (PDF) used in the paper.
+Each simulation may be run independently from the Python script in its folder. Its `outputs/` folder contains the numerical results (CSV) and figure (PDF) used in the paper.
 
 The two experiments use public data from California Housing and NHANES. Each experiment folder contains the code to prepare the data, fit the joint and conditional generative models, and run the downstream regressions. The [Housing](Experiments/Housing/README.md) and [NHANES](Experiments/NHANES/README.md) guides link to the fitting and tuning scripts for each method.
+
+The optional [`reproduce.py`](reproduce.py) script runs multiple studies from the repository root. Use `python reproduce.py simulations` to run all five simulations, or add `--sim 1 3` to run only Simulations 1 and 3. After completing the [experiment setup](#running-the-experiments), use `python reproduce.py data` to prepare both datasets and `python reproduce.py applications` to run both experiments. The `figures` command redraws figures from saved results and collects the PDFs in `build/figures/`.
 
 ## Study folders
 
