@@ -1,7 +1,5 @@
 """Run one or more self-contained studies and assemble the manuscript."""
 import argparse
-import csv
-import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -11,16 +9,6 @@ import sys
 ROOT = Path(__file__).resolve().parent
 BUILD = Path(os.environ.get("DOWNSTREAM_BUILD", ROOT / "build")).resolve()
 PAPER = ROOT / "Misc/paper"
-
-
-def verify():
-    with (ROOT / "SHA256SUMS.csv").open(encoding="utf-8", newline="") as stream:
-        rows = list(csv.DictReader(stream))
-    for row in rows:
-        with (ROOT / row["path"]).open("rb") as source:
-            if hashlib.file_digest(source, "sha256").hexdigest() != row["sha256"]:
-                raise ValueError(f"Checksum mismatch for {row['path']}")
-    print(f"Verified {len(rows)} files.")
 
 
 def studies(ids):
@@ -59,14 +47,12 @@ def paper(fresh):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage",choices=["paper","figures","simulations","applications","data","verify"])
+    p.add_argument("stage",choices=["paper","figures","simulations","applications","data"])
     p.add_argument("--sim",type=int,nargs="+",choices=range(1,6),default=list(range(1,6)))
     p.add_argument("--workers",type=int,default=12)
     p.add_argument("--from-runs",action="store_true")
     args=p.parse_args()
-    if args.stage == "verify":
-        verify()
-    elif args.stage == "paper":
+    if args.stage == "paper":
         paper(args.from_runs)
     elif args.stage == "simulations":
         for folder in studies(args.sim):

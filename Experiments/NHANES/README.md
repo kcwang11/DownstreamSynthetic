@@ -36,5 +36,3 @@ These commands use this folder's archived measurements. The figure is written to
 The [dataset logs](Logs) include the combined coefficient table, transport measurements, and run environments. Verification compares refits with the saved estimates. Set `DOWNSTREAM_VERIFY=0` to run from the data and frozen design without reading the historical measurements. Set `DOWNSTREAM_BUILD` to choose a separate output directory for this dataset.
 
 The reported Remedy 1 results used a marginal covariate DDPM and a joint conditional residual DDPM. The supplied appendix describes sequential Gaussian mixtures. Two pilot replications per group informed the final choices and were included in the 30 reported replications. The original decisions and candidate scores are in [the conditional-generator logs](<Remedy 1/Logs/conditional/nhanes/selection_provenance.txt>). The baseline joint DDPM used 40,000 updates at training sizes 500 and 2,000 and 20,000 at 8,000.
-
-Run `python verify.py` to check this folder against its own SHA-256 manifest.

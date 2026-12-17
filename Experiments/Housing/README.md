@@ -36,5 +36,3 @@ These commands use this folder's archived measurements. The figure is written to
 The [dataset logs](Logs) include the combined coefficient table, transport measurements, and run environments. Verification compares refits with the saved estimates. Set `DOWNSTREAM_VERIFY=0` to run from the data and frozen design without reading the historical measurements. Set `DOWNSTREAM_BUILD` to choose a separate output directory for this dataset.
 
 The baseline joint DDPM used 5,000 updates. The held-out DDPM pilot selected the 20,000-update candidate. The pilot logs document that distinction. Remedy 1 fits boosted conditional means, a marginal covariate DDPM, and a conditional residual DDPM.
-
-Run `python verify.py` to check this folder against its own SHA-256 manifest.

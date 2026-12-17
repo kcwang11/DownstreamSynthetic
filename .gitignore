@@ -3,8 +3,7 @@ __pycache__/
 *.py[cod]
 *.nbc
 *.nbi
-/.venv*/
-
+.venv*/
 
 # Raw datasets
 /Experiments/Housing/data/

@@ -1,7 +1,0 @@
-build/
-__pycache__/
-*.py[cod]
-*.nbc
-*.nbi
-/.venv*/
-
