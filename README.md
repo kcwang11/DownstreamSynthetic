@@ -104,7 +104,7 @@ The repository excludes raw data and archived run logs. Setting `DOWNSTREAM_VERI
 
 ### Obtain the data
 
-The [California Housing loader](Experiments/Housing/code/kernels/Simulations/real_data/data.py) uses scikit-learn to download the California Housing dataset into `data/california/` the first time you run the preprocessing step.
+The [California Housing loader](Experiments/Housing/data/download/download.py) uses scikit-learn to download the California Housing dataset into `data/download/logs/` the first time you run the preprocessing step.
 
 The **NHANES** experiment uses 42 public-use XPT files from the six 2007–2018 survey cycles. Place these files in `data/nhanes/` or use the included [download helper](Experiments/NHANES/code/kernels/Simulations/nhanes_design/audit_available_cohort.py) to fetch them from the CDC.
 
@@ -133,11 +133,11 @@ for year, suffix in nhanes.CYCLES:
 
 ### Prepare the data and fit the models
 
-In either experiment folder, run the following commands to preprocess the data, construct the samples, and fit the models. The tables and figure are saved in `build/`.
+In either experiment folder, run the following commands to preprocess the data, construct the samples, and fit the models. Housing saves the paper outputs in [`results/`](Experiments/Housing/results/). NHANES saves its outputs in `build/`.
 
 ```powershell
 python run.py data
 python run.py all
 ```
 
-The five analyses cover joint generation (`No remedy/`), conditional generation (`Remedy 1/`), calibration (`Remedy 2/`), and two constrained regressions, spline and GroupSort (`Remedy 3/`). To try a single replication first, run `python run.py case --n 500 --rep 0`.
+Both studies compare joint generation, conditional generation, calibration and two constrained regressions (spline and GroupSort). To try a single replication first, run `python run.py case --n 500 --rep 0`.

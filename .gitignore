@@ -6,7 +6,7 @@ __pycache__/
 .venv*/
 
 # Raw datasets
-/Experiments/Housing/data/
+/Experiments/Housing/data/california/
 /Experiments/NHANES/data/
 *.xpt
 *.pkz
@@ -14,3 +14,8 @@ __pycache__/
 # Generated logs
 [Ll]ogs/
 *.log
+
+# Keep Housing log folders visible without publishing their contents.
+!/Experiments/Housing/**/logs/
+/Experiments/Housing/**/logs/*
+!/Experiments/Housing/**/logs/.gitkeep
