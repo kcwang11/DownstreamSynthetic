@@ -13,26 +13,13 @@ We estimate the association between median income and median house value, adjust
 
 ## Run the experiment
 
-Open PowerShell in `Experiments/Housing/`. After [setup](#requirements), run
-
-```powershell
-python run.py all
-```
-
-[`run.py`](run.py) downloads and prepares the data as needed, fits both generators, runs all five regression methods across 90 replications and checks the diagnostics against the paper. It uses the saved settings, so you can skip parameter selection.
-
-The full run replaces the four files in [`outputs/`](#outputs). Open the [figure](outputs/housing_remedy_mse.pdf) or the [estimates for each replication](outputs/coefficients.csv) to see the results.
-
-**Just want to redraw the figure?** Run `python run.py figure` after the CPU setup below. It uses the included estimates to rebuild the PDF and `figure_data.csv`. You can skip the GPU setup, dataset download and model fitting.
-
 ### Requirements
 
-Use Python 3.12. The full experiment also needs an NVIDIA GPU with a CUDA 12.8-compatible driver. Run the setup commands in the same PowerShell window you’ll use for the experiment.
+You’ll need Python 3.12 and, for the full experiment, an NVIDIA GPU with a CUDA 12.8-compatible driver. The original study used Python 3.12.3 for CPU work and 3.12.15 for GPU work.
 
-<details>
-<summary><strong>First time here? Set up Python for the experiment</strong></summary>
+Open PowerShell in `Experiments/Housing/`. Run the following commands in order in the same window.
 
-**1. Install the CPU packages.** This creates a local Python environment for data preparation, regression and plotting. If you only want to redraw the figure, stop after this step and run `python run.py figure`.
+### 1. Set up Python for data preparation, regression and plotting
 
 ```powershell
 py -3.12 -m venv .venv-cpu
@@ -44,7 +31,20 @@ python -m pip install `
     pillow==11.1.0 contourpy==1.3.1 kiwisolver==1.4.8 psutil==5.9.0
 ```
 
-**2. Install the GPU packages.** This creates a second environment for model fitting. The runner switches to it automatically when needed.
+<details>
+<summary>Optional shortcut for redrawing the figure without a GPU</summary>
+
+Run the following command to rebuild the PDF and `figure_data.csv` from the included [coefficient estimates](outputs/coefficients.csv). You can skip the remaining steps.
+
+```powershell
+python run.py figure
+```
+
+</details>
+
+### 2. Set up the GPU for model fitting
+
+Create a second Python environment for the GPU packages. [`run.py`](run.py) will switch to it automatically when needed.
 
 ```powershell
 py -3.12 -m venv .venv-gpu
@@ -55,18 +55,29 @@ $env:DOWNSTREAM_GPU_PYTHON = "$PWD\.venv-gpu\Scripts\python.exe"
     pandas==3.1.0 joblib==1.6.0 threadpoolctl==3.7.0
 ```
 
-You can now run `python run.py all`. The original study used Python 3.12.3 for CPU work and 3.12.15 for GPU work.
+### 3. Run all 90 replications
 
-</details>
+This command replaces the four files in [`outputs/`](#outputs). It downloads and prepares the data as needed, fits both generators, runs all five regression methods and checks the diagnostics against the paper. It uses the saved settings, so you can skip parameter selection.
+
+```powershell
+python run.py all
+```
+
+### 4. View the results
+
+When the run finishes, open [`outputs/housing_remedy_mse.pdf`](outputs/housing_remedy_mse.pdf) to see the figure or [`outputs/coefficients.csv`](outputs/coefficients.csv) to inspect individual replications.
+
+### Optional commands
 
 <details>
-<summary>Returning to the project in a new PowerShell window</summary>
+<summary>Run the experiment again in a new PowerShell window</summary>
 
-From `Experiments/Housing/`, run
+Open PowerShell in `Experiments/Housing/` and reuse the environments you created in steps 1 and 2.
 
 ```powershell
 .\.venv-cpu\Scripts\Activate.ps1
 $env:DOWNSTREAM_GPU_PYTHON = "$PWD\.venv-gpu\Scripts\python.exe"
+python run.py all
 ```
 
 </details>
