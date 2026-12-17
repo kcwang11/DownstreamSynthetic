@@ -54,11 +54,11 @@ The repository is organized to have one folder per study, containing all materia
 
 | Study | Contents |
 | --- | --- |
-| [Simulation 1](<Simulations/Simulation 1/>) | **Distributional accuracy is insufficient.** |
-| [Simulation 2](<Simulations/Simulation 2/>) | **Sufficient conditions.** |
-| [Simulation 3](<Simulations/Simulation 3/>) | **Remedy 1 — Conditional generation.** |
-| [Simulation 4](<Simulations/Simulation 4/>) | **Remedy 2 — Calibration.** |
-| [Simulation 5](<Simulations/Simulation 5/>) | **Remedy 3 — Constrained regression.** |
+| [Simulation 1](<Simulations/Simulation 1/>) | Distributional accuracy is insufficient. |
+| [Simulation 2](<Simulations/Simulation 2/>) | Sufficient conditions. |
+| [Simulation 3](<Simulations/Simulation 3/>) | Remedy 1 — Conditional generation. |
+| [Simulation 4](<Simulations/Simulation 4/>) | Remedy 2 — Calibration. |
+| [Simulation 5](<Simulations/Simulation 5/>) | Remedy 3 — Constrained regression. |
 | [Housing](Experiments/Housing/README.md) | Median house value and income experiment |
 | [NHANES](Experiments/NHANES/README.md) | HDL cholesterol and systolic blood pressure experiment |
 
